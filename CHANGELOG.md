@@ -1,3 +1,8 @@
+# 29.11.2026 - Pages comparing algorithm fixes [0.2-26m11v8.ft]
+
+## Fixed
+- Page comparison during testing is no longer 100% exact; instead, it compares elements based on specific data.
+
 # 26.11.2026 - AI Optimization Update [0.2-26m11v7.ft]
 
 ## Improved

@@ -316,8 +316,7 @@ public class RunMonkeyTestService {
 
         publishEvent(
                 null,
-                "[SCENARIO] Page comparison statistics. Scenario: %s, step: %d. " +
-                        "Total elements changed: %s, changed roles: %s."
+                "[SCENARIO] Page comparison statistics. Scenario: %s, step: %d. Total elements changed: %s, changed roles: %s."
                                 .formatted(
                                         scenarioId,
                                         currentStepNumber,
@@ -330,8 +329,7 @@ public class RunMonkeyTestService {
         if(elementsCountChanged || !changedElementsCountByRoles.isEmpty()) {
             publishEvent(
                     null,
-                    "[SCENARIO] Page changes detected. Generating intermediate scenario step. " +
-                            "Scenario: %s, step: %d."
+                    "[SCENARIO] Page changes detected. Generating intermediate scenario step. Scenario: %s, step: %d."
                                     .formatted(scenarioId, currentStepNumber)
             );
 

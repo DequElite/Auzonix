@@ -48,10 +48,13 @@ public class CompareAnalyzedPagesService {
                             .formatted(role, prevElements.size(), currentElements.size())
             );
 
-            Set<PageElementDto> currentElementsSet = new HashSet<>(currentElements);
+            //Set<PageElementDto> currentElementsSet = new HashSet<>(currentElements);
 
-            for(PageElementDto prevEl : prevElements) {
-               if(currentElementsSet.contains(prevEl)) {
+            for (PageElementDto prevEl : prevElements) {
+                boolean exists = currentElements.stream()
+                        .anyMatch(currentEl -> isSimilar(prevEl, currentEl));
+
+                if (exists) {
                     existingElements.add(prevEl);
                 } else {
                     notExistingElements.add(prevEl);
@@ -78,6 +81,22 @@ public class CompareAnalyzedPagesService {
         );
 
         return new ComparedPagesDto(existingElements, notExistingElements, newElements);
+    }
+
+    private boolean isSimilar(PageElementDto first, PageElementDto second) {
+        return Objects.equals(first.role(), second.role())
+                && Objects.equals(
+                first.attributes().content(),
+                second.attributes().content()
+        )
+                && Objects.equals(
+                first.attributes().name(),
+                second.attributes().name()
+        )
+                && Objects.equals(
+                first.attributes().placeholder(),
+                second.attributes().placeholder()
+        );
     }
 
     private <T> void publishEvent(T data, String message) {

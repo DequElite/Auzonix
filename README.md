@@ -1,6 +1,6 @@
 Welcome to Auzonix repository! Here you can explore  new experimental system, and help it grow.
 
-### ==***26m11v7.ft is now here***==
+### ==***26m11v8.ft is now here***==
 See the [CHANGELOG](./CHANGELOG.md) file for details.
 
 ## What is Auzonix?

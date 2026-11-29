@@ -118,7 +118,6 @@ public class AnalyzeBrowserDiscoveryService {
                                     new AttributesDto(
                                             element.innerText(),
                                             element.getAttribute("id"),
-                                            element.getAttribute("class"),
                                             element.getAttribute("placeholder"),
                                             element.getAttribute("name"),
                                             element.getAttribute("aria-label")
