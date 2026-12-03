@@ -4,6 +4,8 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.Role;
+import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.MonkeyTestState;
+import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.dto.MonkeyTestSpec;
 import dequelite.auzonix.zoosystem.error_collector.dto.TestErrorDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.ChSStepDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.ChaosScenarioDto;
@@ -23,12 +25,9 @@ public class ElementInteractionService {
 
     public void interactWithElement(
             ChSStepDto step,
-            int totalSteps,
-            Page page,
-            List<TestErrorDto> errors,
-            ChaosScenarioDto chaosScenario,
-            UUID testId,
-            AtomicInteger currentStepNumber
+            MonkeyTestState state,
+            MonkeyTestSpec spec,
+            Page page
     ) {
         AriaRole role = this.getAriaRole(step.targetElement().role());
 
@@ -36,19 +35,15 @@ public class ElementInteractionService {
                 step,
                 page,
                 role,
-                totalSteps,
-                errors
+                state.getErrors()
         );
 
         this.actService.actElement(
                 step,
                 locator,
-                totalSteps,
                 role,
-                errors,
-                chaosScenario.id(),
-                testId,
-                currentStepNumber.get()
+                spec,
+                state
         );
     }
 

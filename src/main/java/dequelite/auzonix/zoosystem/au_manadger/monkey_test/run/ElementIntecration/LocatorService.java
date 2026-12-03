@@ -19,17 +19,16 @@ public class LocatorService {
             ChSStepDto step,
             Page page,
             AriaRole role,
-            int totalSteps,
             List<TestErrorDto> errors
     ) {
         try {
-            Locator locator = ariaLocator(step, page, role, totalSteps);
+            Locator locator = ariaLocator(step, page, role);
 
             if (locator != null) {
                 return locator;
             }
 
-            locator = attributesLocator(step, page, totalSteps);
+            locator = attributesLocator(step, page);
 
             if (locator != null) {
                 return locator;
@@ -57,8 +56,7 @@ public class LocatorService {
 
     private Locator attributesLocator(
             ChSStepDto step,
-            Page page,
-            int totalSteps
+            Page page
     ) {
         AttributesDto attributes = step.targetElement().attributes();
 
@@ -100,8 +98,7 @@ public class LocatorService {
     private Locator ariaLocator(
             ChSStepDto step,
             Page page,
-            AriaRole role,
-            int totalSteps
+            AriaRole role
     ) {
         AttributesDto attributes = step.targetElement().attributes();
 

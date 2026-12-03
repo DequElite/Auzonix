@@ -8,8 +8,10 @@ import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppPageDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.PageDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.Role;
 import dequelite.auzonix.zoosystem.au_manadger.au_types.dto.AuTypeDto;
+import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.MonkeyTestState;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.RunMonkeyTestService;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.dto.DecidedScenarioDto;
+import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.dto.MonkeyTestSpec;
 import dequelite.auzonix.zoosystem.browser_manadger.dto.BrowserSettings;
 import dequelite.auzonix.zoosystem.event.disparcher.EventDispatcher;
 import dequelite.auzonix.zoosystem.event.dto.SystemEventDto;
@@ -77,41 +79,41 @@ public class AdaptiveLifeCycleIntegrationService {
     }
 
     public Optional<DecidedScenarioDto> decideNextStep(
-            BrowserSettings browserSettings,
-            PageDto pageDto,
-            AnalyzedAppPageDto prevAnalyze,
-            UUID testId,
-            UUID scenarioId,
-            int currentStepNumber,
-            AnalyzedAppIdeaDto appIdeaAnalysis,
-            AuTypeDto auType,
-            ChaosScenarioDto prevScenario
+            MonkeyTestSpec spec,
+            MonkeyTestState state
     ) {
         publishEvent(new MonkeyTestActionDto(
-                "INFO [SCENARIO]  DECIDING NEXT STEP id=%s steps=%d"
+                "INFO [SCENARIO]  DECIDING NEXT STEP id=%s step=%d"
                         .formatted(
-                                scenarioId,
-                                currentStepNumber
+                                spec.scenario().id(),
+                                state.getCurrentStepNumber().get()
                         ),
-                testId,
+                spec.testId(),
                 TestActionType.DECIDING_NEXT_STEP,
-                scenarioId,
-                currentStepNumber
+                spec.scenario().id(),
+                state.getCurrentStepNumber().get()
         ));
 
-        AnalyzedAppPageDto newAnalyzedPage = this.analyzeBrowserDiscoveryService.analyze(pageDto, browserSettings);
+        AnalyzedAppPageDto newAnalyzedPage =
+                this.analyzeBrowserDiscoveryService.analyze(
+                        spec.pageDto(), spec.browserSettings()
+                );
 
         publishEvent(
                 null,
                 "[SCENARIO] Browser discovery completed. Scenario: %s, step: %d."
-                        .formatted(scenarioId, currentStepNumber)
+                        .formatted(
+                                spec.scenario().id(),
+                                state.getCurrentStepNumber().get()
+                        )
         );
 
-        boolean elementsCountChanged = !prevAnalyze.elementsCount().equals(newAnalyzedPage.elementsCount());
+        boolean elementsCountChanged =
+                !state.getCurrentPageAnalysis().elementsCount().equals(newAnalyzedPage.elementsCount());
 
         Map<Role, Integer> changedElementsCountByRoles = new HashMap<>();
 
-        for(Map.Entry<Role, Integer> entry : prevAnalyze.elementsCountByRoles().entrySet()) {
+        for(Map.Entry<Role, Integer> entry : state.getCurrentPageAnalysis().elementsCountByRoles().entrySet()) {
             Role role = entry.getKey();
             Integer count = entry.getValue();
 
@@ -125,8 +127,8 @@ public class AdaptiveLifeCycleIntegrationService {
                 null,
                 "[SCENARIO] Page comparison statistics. Scenario: %s, step: %d. Total elements changed: %s, changed roles: %s."
                         .formatted(
-                                scenarioId,
-                                currentStepNumber,
+                                spec.scenario().id(),
+                                state.getCurrentStepNumber().get(),
                                 elementsCountChanged,
                                 changedElementsCountByRoles
                         )
@@ -137,11 +139,14 @@ public class AdaptiveLifeCycleIntegrationService {
             publishEvent(
                     null,
                     "[SCENARIO] Page changes detected. Generating intermediate scenario step. Scenario: %s, step: %d."
-                            .formatted(scenarioId, currentStepNumber)
+                            .formatted(
+                                    spec.scenario().id(),
+                                    state.getCurrentStepNumber().get()
+                            )
             );
 
             ComparedPagesDto comparedPagesDto = this.compareAnalyzedPagesService.compare(
-                    prevAnalyze,
+                    state.getCurrentPageAnalysis(),
                     newAnalyzedPage,
                     changedElementsCountByRoles
             );
@@ -149,37 +154,43 @@ public class AdaptiveLifeCycleIntegrationService {
             publishEvent(
                     null,
                     "[SCENARIO] Page comparison completed. Scenario: %s, step: %d."
-                            .formatted(scenarioId, currentStepNumber)
+                            .formatted(
+                                    spec.scenario().id(),
+                                    state.getCurrentStepNumber().get()
+                            )
             );
 
 
             publishEvent(new MonkeyTestActionDto(
                     "INFO [SCENARIO] DECIDED NEW NEXT STEP id=%s steps=%d"
                             .formatted(
-                                    scenarioId,
-                                    currentStepNumber
+                                    spec.scenario().id(),
+                                    state.getCurrentStepNumber().get()
                             ),
-                    testId,
+                    spec.testId(),
                     TestActionType.DECIDED_NEW_NEXT_STEP,
-                    scenarioId,
-                    currentStepNumber
+                    spec.scenario().id(),
+                    state.getCurrentStepNumber().get()
             ));
 
             publishEvent(
                     null,
                     "[SCENARIO] Intermediate step generated successfully. Scenario: %s, step: %d."
-                            .formatted(scenarioId, currentStepNumber)
+                            .formatted(
+                                    spec.scenario().id(),
+                                    state.getCurrentStepNumber().get()
+                            )
             );
 
             return Optional.of(new DecidedScenarioDto(
                     newAnalyzedPage,
                     this.generateScenarioIntermediateStepService.generate(
-                            appIdeaAnalysis,
-                            prevAnalyze,
+                            spec.appIdea(),
+                            state.getCurrentPageAnalysis(),
                             comparedPagesDto,
-                            auType,
-                            prevScenario,
-                            currentStepNumber
+                            spec.auType(),
+                            spec.scenario(),
+                            state.getCurrentStepNumber().get()
                     )
             ));
 
@@ -188,13 +199,13 @@ public class AdaptiveLifeCycleIntegrationService {
         publishEvent(new MonkeyTestActionDto(
                 "INFO [SCENARIO]  NEW NEXT STEP CANCELED id=%s steps=%d"
                         .formatted(
-                                scenarioId,
-                                currentStepNumber
+                                spec.scenario().id(),
+                                state.getCurrentStepNumber().get()
                         ),
-                testId,
+                spec.testId(),
                 TestActionType.NEW_NEXT_STEP_CANCELED,
-                scenarioId,
-                currentStepNumber
+                spec.scenario().id(),
+                state.getCurrentStepNumber().get()
         ));
 
         return Optional.empty();

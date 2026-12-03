@@ -12,6 +12,7 @@ import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.ElementIntecratio
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.ElementIntecration.LocatorService;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.MonkeyTestLifeCycle.AdaptiveLifeCycleIntegrationService;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.dto.DecidedScenarioDto;
+import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.dto.MonkeyTestSpec;
 import dequelite.auzonix.zoosystem.browser_manadger.dto.BrowserSession;
 import dequelite.auzonix.zoosystem.browser_manadger.dto.BrowserSettings;
 import dequelite.auzonix.zoosystem.browser_manadger.factory.BrowserFactory;
@@ -55,44 +56,43 @@ public class RunMonkeyTestService {
             AnalyzedAppIdeaDto appIdeaAnalysis,
             AuTypeDto auType
             ) {
-        List<ChSStepDto> stepsToExecute = new ArrayList<>(chaosScenario.steps());
-        AnalyzedAppPageDto currentPageAnalyze = new AnalyzedAppPageDto(
-                analyzedAppPage.metadata(),
-                analyzedAppPage.elementsCount(),
-                analyzedAppPage.elementsCountByRoles(),
-                analyzedAppPage.elements()
+        MonkeyTestSpec spec = new MonkeyTestSpec(
+                UUID.randomUUID(),
+                chaosScenario,
+                browserSettings,
+                pageDto,
+                appIdeaAnalysis,
+                auType
         );
-
-        List<ChSStepDto> executedSteps = new ArrayList<>();
-
-        List<TestErrorDto> errors = new ArrayList<>();
-        UUID testId = UUID.randomUUID();
-
-        AtomicInteger currentStepNumber = new AtomicInteger(0);
-        int totalSteps = stepsToExecute.size();
-        long scenarioStart = System.currentTimeMillis();
-
+        MonkeyTestState state = new MonkeyTestState(
+            spec,
+            new AnalyzedAppPageDto(
+                    analyzedAppPage.metadata(),
+                    analyzedAppPage.elementsCount(),
+                    analyzedAppPage.elementsCountByRoles(),
+                    analyzedAppPage.elements()
+            )
+        );
         publishEvent(new MonkeyTestActionDto(
-                "INFO [SCENARIO] START id=%s name='%s' auType=%s steps=%d"
+                "INFO [SCENARIO] START id=%s name='%s' auType=%s"
                         .formatted(
                                 chaosScenario.id(),
                                 chaosScenario.name(),
-                                chaosScenario.auType(),
-                                totalSteps
+                                chaosScenario.auType()
                         ),
-                testId,
+                spec.testId(),
                 TestActionType.STARTED,
                 chaosScenario.id(),
-                currentStepNumber.get()
+                state.getCurrentStepNumber().get()
         ));
 
         try (BrowserSession browserSession = browserFactory.createSession(browserSettings)) {
             BrowserContext browserContext = browserSession.context();
             try (Page page = browserContext.newPage()) {
                 this.browserEventListenerService.register(
-                        errors,
+                        state.getErrors(),
                         page,
-                        currentStepNumber
+                        state.getCurrentStepNumber()
                 );
 
                 page.navigate(chaosScenario.targetUrl());
@@ -100,50 +100,39 @@ public class RunMonkeyTestService {
                 publishEvent(new MonkeyTestActionDto(
                         "INFO [NAV] opened %s (title='%s')"
                                 .formatted(page.url(), page.title()),
-                        testId,
+                        spec.testId(),
                         TestActionType.NAVIGATED,
                         chaosScenario.id(),
-                        currentStepNumber.get()
+                        state.getCurrentStepNumber().get()
                 ));
 
                 this.executeSteps(
-                        browserSettings,
-                        pageDto,
-                        testId,
-                        appIdeaAnalysis,
-                        auType,
-                        stepsToExecute,
-                        currentStepNumber,
-                        executedSteps,
-                        totalSteps,
-                        chaosScenario,
-                        page,
-                        errors,
-                        currentPageAnalyze
+                        spec,
+                        state,
+                        page
                 );
 
                 page.waitForTimeout(2000);
 
                 publishEvent(new MonkeyTestActionDto(
-                        "INFO [SCENARIO] FINISHED id=%s steps=%d/%d consoleErrors=%d total=%d ms | final url=%s"
+                        "INFO [SCENARIO] FINISHED id=%s steps=%d consoleErrors=%d total=%d ms | final url=%s"
                                 .formatted(
                                         chaosScenario.id(),
-                                        currentStepNumber.get(),
-                                        totalSteps,
-                                        errors.size(),
-                                        System.currentTimeMillis() - scenarioStart,
+                                        state.getCurrentStepNumber().get(),
+                                        state.getErrors().size(),
+                                        System.currentTimeMillis() - state.getScenarioStart(),
                                         page.url()
                                 ),
-                        testId,
+                        spec.testId(),
                         TestActionType.FINISHED,
-                        chaosScenario.id(),
-                        currentStepNumber.get()
+                        spec.scenario().id(),
+                        state.getCurrentStepNumber().get()
                 ));
 
                 this.errorCollectorService.addTestErrors(
-                    testId,
+                    spec.testId(),
                         new MonkeyTestErrorDto(
-                                errors,
+                                state.getErrors(),
                                 chaosScenario.id()
                         )
                 );
@@ -151,14 +140,13 @@ public class RunMonkeyTestService {
         } catch (Exception e) {
             String reason = e.getMessage();
 
-            errors.add(
+            state.getErrors().add(
                     new TestErrorDto(
                             ErrorType.PLAYWRIGHT,
-                            currentStepNumber.get(),
-                            "ERROR [SCENARIO] FAILED at step %d/%d| reason: %s"
+                            state.getCurrentStepNumber().get(),
+                            "ERROR [SCENARIO] FAILED at step %d| reason: %s"
                                     .formatted(
-                                            currentStepNumber.get(),
-                                            totalSteps,
+                                            state.getCurrentStepNumber().get(),
                                             reason
                                     )
                     )
@@ -170,18 +158,17 @@ public class RunMonkeyTestService {
                             null,
                             "ERROR [SCENARIO] FAILED at step %d/%d after %d ms | reason: %s"
                                     .formatted(
-                                            currentStepNumber.get(),
-                                            totalSteps,
-                                            System.currentTimeMillis() - scenarioStart,
+                                            state.getCurrentStepNumber().get(),
+                                            System.currentTimeMillis() - state.getScenarioStart(),
                                             reason
                                     )
                     )
             );
 
             this.errorCollectorService.addTestErrors(
-                    testId,
+                    spec.testId(),
                     new MonkeyTestErrorDto(
-                            errors,
+                            state.getErrors(),
                             chaosScenario.id()
                     )
             );
@@ -189,71 +176,45 @@ public class RunMonkeyTestService {
     }
 
     private void executeSteps(
-            BrowserSettings browserSettings,
-            PageDto pageDto,
-            UUID testId,
-            AnalyzedAppIdeaDto appIdeaAnalysis,
-            AuTypeDto auType,
-            List<ChSStepDto> stepsToExecute,
-            AtomicInteger currentStepNumber,
-            List<ChSStepDto> executedSteps,
-            int totalSteps,
-            ChaosScenarioDto chaosScenario,
-            Page page,
-            List<TestErrorDto> errors,
-            AnalyzedAppPageDto currentPageAnalyze
+            MonkeyTestSpec spec,
+            MonkeyTestState state,
+            Page page
     ) {
-        for (int i = 0; i < stepsToExecute.size(); i++) {
-            ChSStepDto step = stepsToExecute.get(i);
-            currentStepNumber.set(step.stepNumber());
-            executedSteps.add(step);
+        for (int i = 0; i < state.getStepsToExecute().size(); i++) {
+            ChSStepDto step = state.getStepsToExecute().get(i);
+            state.getCurrentStepNumber().set(step.stepNumber());
+            state.getExecutedSteps().add(step);
 
             publishEvent(new MonkeyTestActionDto(
-                    "INFO [STEP %d/%d] %s | id=%s role=%s | value=%s"
+                    "INFO [STEP %d] %s | id=%s role=%s | value=%s"
                             .formatted(
                                     step.stepNumber(),
-                                    totalSteps,
                                     step.action(),
                                     step.targetElement().id(),
                                     step.targetElement().role(),
                                     step.fillValue()
                             ),
-                    testId,
+                    spec.testId(),
                     TestActionType.STEP_STARTED,
-                    chaosScenario.id(),
-                    currentStepNumber.get()
+                    spec.scenario().id(),
+                    state.getCurrentStepNumber().get()
             ));
 
             this.elementInteractionService.interactWithElement(
                     step,
-                    totalSteps,
-                    page,
-                    errors,
-                    chaosScenario,
-                    testId,
-                    currentStepNumber
+                    state,
+                    spec,
+                    page
             );
 
-            Optional<DecidedScenarioDto> decidedScenario = this.adaptiveLifeCycleIntegrationService.decideNextStep(
-                    browserSettings,
-                    pageDto,
-                    currentPageAnalyze,
-                    testId,
-                    chaosScenario.id(),
-                    currentStepNumber.get(),
-                    appIdeaAnalysis,
-                    auType,
-                    chaosScenario
-            );
-
-            if(decidedScenario.isPresent()) {
-                currentPageAnalyze = this.adaptiveLifeCycleIntegrationService.applyNextStep(
-                        decidedScenario.get(),
-                        stepsToExecute,
-                        executedSteps
-                );
-            };
-
+            this.adaptiveLifeCycleIntegrationService.decideNextStep(
+                    spec,
+                    state
+            ).ifPresent(decidedScenarioDto -> state.setCurrentPageAnalysis(this.adaptiveLifeCycleIntegrationService.applyNextStep(
+                    decidedScenarioDto,
+                    state.getStepsToExecute(),
+                    state.getExecutedSteps()
+            )));
         }
     }
 
