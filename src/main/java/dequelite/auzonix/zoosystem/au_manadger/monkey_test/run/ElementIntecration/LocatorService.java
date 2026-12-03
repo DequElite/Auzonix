@@ -1,24 +1,17 @@
 
-package dequelite.auzonix.zoosystem.au_manadger.monkey_test.run;
+package dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.ElementIntecration;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AttributesDto;
-import dequelite.auzonix.zoosystem.error_collector.ErrorCollectorService;
 import dequelite.auzonix.zoosystem.error_collector.dto.ErrorType;
 import dequelite.auzonix.zoosystem.error_collector.dto.TestErrorDto;
-import dequelite.auzonix.zoosystem.event.disparcher.EventDispatcher;
-import dequelite.auzonix.zoosystem.event.dto.SystemEventDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.ChSStepDto;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Service
 public class LocatorService {
