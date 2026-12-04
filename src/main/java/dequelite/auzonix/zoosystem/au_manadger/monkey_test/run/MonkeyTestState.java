@@ -9,6 +9,7 @@ import lombok.extern.log4j.Log4j2;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class MonkeyTestState {
@@ -19,6 +20,8 @@ public class MonkeyTestState {
 
     private final List<TestErrorDto> errors = new ArrayList<>();
     private final AtomicInteger currentStepNumber = new AtomicInteger(0);
+
+    private final AtomicBoolean isNavigated = new AtomicBoolean(false);
 
     private final long scenarioStart = System.currentTimeMillis();
 
@@ -56,6 +59,10 @@ public class MonkeyTestState {
 
     public void setCurrentPageAnalysis(AnalyzedAppPageDto currentPageAnalysis) {
         this.currentPageAnalysis = currentPageAnalysis;
+    }
+
+    public AtomicBoolean getIsNavigated() {
+        return isNavigated;
     }
 }
 

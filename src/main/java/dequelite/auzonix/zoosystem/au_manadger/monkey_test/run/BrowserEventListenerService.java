@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
@@ -18,7 +19,18 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class BrowserEventListenerService {
     private final EventDispatcher eventDispatcher;
 
-    public void register(List<TestErrorDto> errors, Page page, AtomicInteger currentStepNumber) {
+    public void register(List<TestErrorDto> errors, Page page, AtomicInteger currentStepNumber, AtomicBoolean isNavigated) {
+        page.onFrameNavigated(frame -> {
+            if(frame == page.mainFrame()) {
+                isNavigated.set(true);
+                publishEvent(
+                        null,
+                        "INFO [BROWSER] Navigation detected: %s"
+                                .formatted(frame.url())
+                );
+            }
+        });
+
         page.onConsoleMessage(msg -> {
             publishEvent(null, "DEBUG [BROWSER step=%d] console.%s: %s"
                     .formatted(currentStepNumber.get(), msg.type(), msg.text()));

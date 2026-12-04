@@ -1,5 +1,6 @@
 package dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.dto;
 
+import dequelite.auzonix.zoosystem.app_analyzer.ai_analyzers.dto.AnalyzedTasksDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppIdeaDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.PageDto;
 import dequelite.auzonix.zoosystem.au_manadger.au_types.dto.AuTypeDto;
@@ -14,6 +15,7 @@ public record MonkeyTestSpec (
         BrowserSettings browserSettings,
         PageDto pageDto,
         AnalyzedAppIdeaDto appIdea,
-        AuTypeDto auType
+        AuTypeDto auType,
+        AnalyzedTasksDto analyzedTasksDto
 ) {
 }

@@ -1,7 +1,9 @@
 package dequelite.auzonix.zoosystem.au_manadger.monkey_test.run;
 
+import dequelite.auzonix.zoosystem.app_analyzer.ai_analyzers.dto.AnalyzedTasksDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppIdeaDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppPageDto;
+import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppTaskDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.PageDto;
 import dequelite.auzonix.zoosystem.au_manadger.au_types.FirstAuLevelType;
 import dequelite.auzonix.zoosystem.au_manadger.au_types.SecondAuLevelType;
@@ -41,7 +43,8 @@ public class RunMonkeyTestsAsyncService {
             BrowserSettings browserSettings,
             PageDto pageDto,
             AnalyzedAppPageDto analyzedAppPage,
-            AnalyzedAppIdeaDto appIdeaAnalysis
+            AnalyzedAppIdeaDto appIdeaAnalysis,
+            AnalyzedTasksDto analyzedTasksDto
     ) {
         List<AuTypeDto> auTypes = List.of(
                 firstAuLevelType.getAuType(),
@@ -65,6 +68,7 @@ public class RunMonkeyTestsAsyncService {
                                    pageDto,
                                    analyzedAppPage,
                                    appIdeaAnalysis,
+                                   analyzedTasksDto,
                                    auTypes.stream()
                                            .filter(au -> au.id().equals(scenario.auType()))
                                            .findFirst().orElse(firstAuLevelType.getAuType())

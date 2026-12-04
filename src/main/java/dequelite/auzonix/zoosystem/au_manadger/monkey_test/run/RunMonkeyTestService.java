@@ -2,6 +2,7 @@ package dequelite.auzonix.zoosystem.au_manadger.monkey_test.run;
 
 import com.microsoft.playwright.*;
 import com.microsoft.playwright.options.AriaRole;
+import dequelite.auzonix.zoosystem.app_analyzer.ai_analyzers.dto.AnalyzedTasksDto;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AnalyzeBrowserDiscoveryService;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.CompareAnalyzedPagesService;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.dto.ComparedPagesDto;
@@ -24,6 +25,7 @@ import dequelite.auzonix.zoosystem.event.disparcher.EventDispatcher;
 import dequelite.auzonix.zoosystem.event.dto.SystemEventDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.ChSStepDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.ChaosScenarioDto;
+import dequelite.auzonix.zoosystem.scenario_manadger.generating.GenerateChaosScenarioService;
 import dequelite.auzonix.zoosystem.scenario_manadger.generating.GenerateScenarioIntermediateStepService;
 import dequelite.auzonix.zoosystem.test_action_collector.dto.MonkeyTestActionDto;
 import dequelite.auzonix.zoosystem.test_action_collector.dto.TestActionType;
@@ -47,6 +49,8 @@ public class RunMonkeyTestService {
     private final BrowserFactory browserFactory;
 
     private final AdaptiveLifeCycleIntegrationService adaptiveLifeCycleIntegrationService;
+    private final AnalyzeBrowserDiscoveryService analyzeBrowserDiscoveryService;
+    private final GenerateChaosScenarioService generateChaosScenarioService;
 
     public void run(
             ChaosScenarioDto chaosScenario,
@@ -54,6 +58,7 @@ public class RunMonkeyTestService {
             PageDto pageDto,
             AnalyzedAppPageDto analyzedAppPage,
             AnalyzedAppIdeaDto appIdeaAnalysis,
+            AnalyzedTasksDto analyzedTasksDto,
             AuTypeDto auType
             ) {
         MonkeyTestSpec spec = new MonkeyTestSpec(
@@ -62,7 +67,8 @@ public class RunMonkeyTestService {
                 browserSettings,
                 pageDto,
                 appIdeaAnalysis,
-                auType
+                auType,
+                analyzedTasksDto
         );
         MonkeyTestState state = new MonkeyTestState(
             spec,
@@ -92,7 +98,8 @@ public class RunMonkeyTestService {
                 this.browserEventListenerService.register(
                         state.getErrors(),
                         page,
-                        state.getCurrentStepNumber()
+                        state.getCurrentStepNumber(),
+                        state.getIsNavigated()
                 );
 
                 page.navigate(chaosScenario.targetUrl());
@@ -180,8 +187,8 @@ public class RunMonkeyTestService {
             MonkeyTestState state,
             Page page
     ) {
-        for (int i = 0; i < state.getStepsToExecute().size(); i++) {
-            ChSStepDto step = state.getStepsToExecute().get(i);
+        for (int iteration  = 0; iteration  < state.getStepsToExecute().size(); iteration ++) {
+            ChSStepDto step = state.getStepsToExecute().get(iteration);
             state.getCurrentStepNumber().set(step.stepNumber());
             state.getExecutedSteps().add(step);
 
@@ -206,6 +213,47 @@ public class RunMonkeyTestService {
                     spec,
                     page
             );
+
+            if(state.getIsNavigated().getAndSet(false)) {
+                publishEvent(new MonkeyTestActionDto(
+                        "INFO [STEP %d] %s NAVIGATED"
+                                .formatted(
+                                        step.stepNumber(),
+                                        step.action()
+                                ),
+                        spec.testId(),
+                        TestActionType.NAVIGATED,
+                        spec.scenario().id(),
+                        state.getCurrentStepNumber().get()
+                ));
+
+                state.setCurrentPageAnalysis(
+                        this.analyzeBrowserDiscoveryService.analyzePage(
+                                page,
+                                new PageDto(
+                                        page.title(),
+                                        "",
+                                        page.url()
+                                )
+                        )
+                );
+
+                ChaosScenarioDto newScenario = this.generateChaosScenarioService
+                        .generateChaosScenario(
+                            state.getCurrentPageAnalysis(),
+                            spec.appIdea(),
+                            spec.analyzedTasksDto(),
+                            spec.auType()
+                        );
+
+                state.getStepsToExecute().clear();
+                state.getStepsToExecute().addAll(newScenario.steps());
+                state.getExecutedSteps().clear();
+
+                iteration = 0;
+
+                continue;
+            }
 
             this.adaptiveLifeCycleIntegrationService.decideNextStep(
                     spec,

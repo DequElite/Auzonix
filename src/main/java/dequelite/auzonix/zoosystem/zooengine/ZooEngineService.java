@@ -8,6 +8,7 @@ import dequelite.auzonix.zoosystem.app_analyzer.ai_analyzers.dto.AnalyzedTasksDt
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AnalyzeBrowserDiscoveryService;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppIdeaDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppPageDto;
+import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppTaskDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.PageDto;
 import dequelite.auzonix.zoosystem.au_manadger.au_types.dto.AuTypeDto;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.RunMonkeyTestsAsyncService;
@@ -78,7 +79,8 @@ public class ZooEngineService {
                 scenarios, browserSettings,
                 page,
                 analyzedAppPage,
-                analyzedAppIdeaDto
+                analyzedAppIdeaDto,
+                analyzedAppTasksDto
         );
 
         publishEvent(null, "======== FINISH ========");
@@ -159,15 +161,17 @@ public class ZooEngineService {
             BrowserSettings browserSettings,
             PageDto pageDto,
             AnalyzedAppPageDto analyzedAppPage,
-            AnalyzedAppIdeaDto appIdeaAnalysis
-    ) {
+            AnalyzedAppIdeaDto appIdeaAnalysis,
+            AnalyzedTasksDto analyzedTasksDto
+            ) {
         publishEvent(null, "//Launching fifth step...");
 
         this.runMonkeyTestsAsyncService.runMonkeyTestsAsync(
                 chaosScenarios, browserSettings,
                 pageDto,
                 analyzedAppPage,
-                appIdeaAnalysis
+                appIdeaAnalysis,
+                analyzedTasksDto
         );
 
         publishEvent(
