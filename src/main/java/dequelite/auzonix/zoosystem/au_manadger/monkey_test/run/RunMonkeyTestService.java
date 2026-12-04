@@ -209,7 +209,8 @@ public class RunMonkeyTestService {
 
             this.adaptiveLifeCycleIntegrationService.decideNextStep(
                     spec,
-                    state
+                    state,
+                    page
             ).ifPresent(decidedScenarioDto -> state.setCurrentPageAnalysis(this.adaptiveLifeCycleIntegrationService.applyNextStep(
                     decidedScenarioDto,
                     state.getStepsToExecute(),

@@ -1,5 +1,6 @@
 package dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.MonkeyTestLifeCycle;
 
+import com.microsoft.playwright.Page;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AnalyzeBrowserDiscoveryService;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.CompareAnalyzedPagesService;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.dto.ComparedPagesDto;
@@ -80,7 +81,8 @@ public class AdaptiveLifeCycleIntegrationService {
 
     public Optional<DecidedScenarioDto> decideNextStep(
             MonkeyTestSpec spec,
-            MonkeyTestState state
+            MonkeyTestState state,
+            Page page
     ) {
         publishEvent(new MonkeyTestActionDto(
                 "INFO [SCENARIO]  DECIDING NEXT STEP id=%s step=%d"
@@ -95,8 +97,9 @@ public class AdaptiveLifeCycleIntegrationService {
         ));
 
         AnalyzedAppPageDto newAnalyzedPage =
-                this.analyzeBrowserDiscoveryService.analyze(
-                        spec.pageDto(), spec.browserSettings()
+                this.analyzeBrowserDiscoveryService.analyzePage(
+                        page,
+                        spec.pageDto()
                 );
 
         publishEvent(
@@ -107,6 +110,14 @@ public class AdaptiveLifeCycleIntegrationService {
                                 state.getCurrentStepNumber().get()
                         )
         );
+
+        publishEvent(null,
+                "[LIFECYCLE] PREVIOUS PAGE ANALYSIS:\n" +
+                        state.getCurrentPageAnalysis());
+
+        publishEvent(null,
+                "[LIFECYCLE] NEW PAGE ANALYSIS:\n" +
+                        newAnalyzedPage);
 
         boolean elementsCountChanged =
                 !state.getCurrentPageAnalysis().elementsCount().equals(newAnalyzedPage.elementsCount());

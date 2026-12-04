@@ -54,16 +54,15 @@ public class AnalyzeBrowserDiscoveryService {
     );
 
     public AnalyzedAppPageDto analyze(PageDto pageDto, BrowserSettings browserSettings) {
-        //List<AnalyzedAppPageDto> analyzedPages = new ArrayList<>();
         AnalyzedAppPageDto analyzedPage = new AnalyzedAppPageDto(pageDto, 0, Map.of(Role.LINK, 0), List.of());
 
         try (BrowserSession browserSession = browserFactory.createSession(browserSettings)) {
             BrowserContext browserContext = browserSession.context();
 
-            //for (PageDto pageDto : pages) {
-            //    analyzedPages.add(analyzePage(pageDto, browserContext));
-            //}
-            analyzedPage = analyzePage(pageDto, browserContext);
+            try (Page page = browserContext.newPage()) {
+                page.navigate(pageDto.url());
+                analyzedPage = analyzePage(page, pageDto);
+            }
 
             publishEvent(null, "INFO Browser has been discovered: %s"
                     .formatted(analyzedPage));
@@ -88,53 +87,52 @@ public class AnalyzeBrowserDiscoveryService {
         }
     }
 
-    private AnalyzedAppPageDto analyzePage(PageDto pageDto, BrowserContext browserContext) {
-        try (Page page = browserContext.newPage()) {
-            page.navigate(pageDto.url());
+    public AnalyzedAppPageDto analyzePage(
+            Page page,
+            PageDto pageDto
+    ) {
+        List<PageElementDto> foundElements = new ArrayList<>();
+        Map<Role, Integer> elementsCountByRoles = new HashMap<>();
 
-            List<PageElementDto> foundElements = new ArrayList<>();
-            Map<Role, Integer> elementsCountByRoles = new HashMap<>();
+        for (Map.Entry<Role, AriaRole> entry : rolesToFind.entrySet()) {
+            Role role = entry.getKey();
+            AriaRole ariaRole = entry.getValue();
 
-            for (Map.Entry<Role, AriaRole> entry : rolesToFind.entrySet()) {
-                Role role = entry.getKey();
-                AriaRole ariaRole = entry.getValue();
+            Locator locator = page.getByRole(ariaRole);
+            int foundLocatorsCount = locator.count();
 
-                Locator locator = page.getByRole(ariaRole);
-                int foundLocatorsCount = locator.count();
-
-                elementsCountByRoles.put(
-                        role, foundLocatorsCount
-                );
-
-                for (int i = 0; i < foundLocatorsCount; i++) {
-                    Locator element = locator.nth(i);
-
-                    List<ActionType> actions = availableActions.get(role);
-
-                    foundElements.add(
-                            new PageElementDto(
-                                    role.name().toLowerCase() + "-" + i,
-                                    role,
-                                    new AttributesDto(
-                                            element.innerText(),
-                                            element.getAttribute("id"),
-                                            element.getAttribute("placeholder"),
-                                            element.getAttribute("name"),
-                                            element.getAttribute("aria-label")
-                                    ),
-                                    actions
-                            )
-                    );
-                }
-            }
-
-            return new AnalyzedAppPageDto(
-                    pageDto,
-                    foundElements.size(),
-                    elementsCountByRoles,
-                    foundElements
+            elementsCountByRoles.put(
+                    role, foundLocatorsCount
             );
+
+            for (int i = 0; i < foundLocatorsCount; i++) {
+                Locator element = locator.nth(i);
+
+                List<ActionType> actions = availableActions.get(role);
+
+                foundElements.add(
+                        new PageElementDto(
+                                role.name().toLowerCase() + "-" + i,
+                                role,
+                                new AttributesDto(
+                                        element.innerText(),
+                                        element.getAttribute("id"),
+                                        element.getAttribute("placeholder"),
+                                        element.getAttribute("name"),
+                                        element.getAttribute("aria-label")
+                                ),
+                                actions
+                        )
+                );
+            }
         }
+
+        return new AnalyzedAppPageDto(
+                pageDto,
+                foundElements.size(),
+                elementsCountByRoles,
+                foundElements
+        );
     }
 
     private <T> void publishEvent(T data, String message) {
