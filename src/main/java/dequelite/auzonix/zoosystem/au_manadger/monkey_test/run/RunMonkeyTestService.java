@@ -250,7 +250,7 @@ public class RunMonkeyTestService {
                 state.getStepsToExecute().addAll(newScenario.steps());
                 state.getExecutedSteps().clear();
 
-                iteration = 0;
+                iteration = -1;
 
                 continue;
             }
