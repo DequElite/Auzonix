@@ -1,5 +1,6 @@
 package dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers;
 
+import com.microsoft.playwright.options.AriaRole;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.dto.ComparedPagesDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppPageDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.PageElementDto;
@@ -18,10 +19,23 @@ import java.util.stream.Collectors;
 public class CompareAnalyzedPagesService {
     private final EventDispatcher eventDispatcher;
 
+    private final Map<Role, AriaRole> rolesToFind = Map.ofEntries(
+            Map.entry(Role.BUTTON, AriaRole.BUTTON),
+            Map.entry(Role.LINK, AriaRole.LINK),
+            Map.entry(Role.TEXTBOX, AriaRole.TEXTBOX),
+            Map.entry(Role.HEADING, AriaRole.HEADING),
+            Map.entry(Role.PARAGRAPH, AriaRole.PARAGRAPH),
+            Map.entry(Role.CHECKBOX, AriaRole.CHECKBOX),
+            Map.entry(Role.RADIO, AriaRole.RADIO),
+            Map.entry(Role.SWITCH, AriaRole.SWITCH),
+            Map.entry(Role.COMBOBOX, AriaRole.COMBOBOX),
+            Map.entry(Role.OPTION, AriaRole.OPTION),
+            Map.entry(Role.SPINBUTTON, AriaRole.SPINBUTTON)
+    );
+
     public ComparedPagesDto compare(
             AnalyzedAppPageDto prevAnalyze,
-            AnalyzedAppPageDto currentAnalyze,
-            Map<Role, Integer> elementsCountChangedByRoles
+            AnalyzedAppPageDto currentAnalyze
     ) {
         publishEvent(
                 null,
@@ -31,7 +45,7 @@ public class CompareAnalyzedPagesService {
         List<PageElementDto> existingElements = new ArrayList<>();
         List<PageElementDto> notExistingElements = new ArrayList<>();
 
-        for(Map.Entry<Role, Integer> entry : elementsCountChangedByRoles.entrySet()) {
+        for(Map.Entry<Role, AriaRole> entry : rolesToFind.entrySet()) {
             Role role = entry.getKey();
 
             List<PageElementDto> prevElements = prevAnalyze.elements().stream()
@@ -48,8 +62,6 @@ public class CompareAnalyzedPagesService {
                             .formatted(role, prevElements.size(), currentElements.size())
             );
 
-            //Set<PageElementDto> currentElementsSet = new HashSet<>(currentElements);
-
             for (PageElementDto prevEl : prevElements) {
                 boolean exists = currentElements.stream()
                         .anyMatch(currentEl -> isSimilar(prevEl, currentEl));
@@ -62,12 +74,9 @@ public class CompareAnalyzedPagesService {
             }
         }
 
-        Set<String> existingElementsIds = existingElements.stream()
-                .map(PageElementDto::id)
-                .collect(Collectors.toSet());
-
         List<PageElementDto> newElements = currentAnalyze.elements().stream()
-                .filter(currentEl -> !existingElementsIds.contains(currentEl.id()))
+                .filter(currentEl -> prevAnalyze.elements().stream()
+                        .noneMatch(prevEl -> isSimilar(prevEl, currentEl)))
                 .toList();
 
         publishEvent(

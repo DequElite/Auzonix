@@ -163,7 +163,7 @@ public class RunMonkeyTestService {
                     new SystemEventDto<>(
                             RunMonkeyTestService.class,
                             null,
-                            "ERROR [SCENARIO] FAILED at step %d/%d after %d ms | reason: %s"
+                            "ERROR [SCENARIO] FAILED at step %d after %d ms | reason: %s"
                                     .formatted(
                                             state.getCurrentStepNumber().get(),
                                             System.currentTimeMillis() - state.getScenarioStart(),
