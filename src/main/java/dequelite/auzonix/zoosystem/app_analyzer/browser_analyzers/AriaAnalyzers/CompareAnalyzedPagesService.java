@@ -5,6 +5,7 @@ import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AriaAnalyzers.
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppPageDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.PageElementDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.Role;
+import dequelite.auzonix.zoosystem.common.RoleMapper;
 import dequelite.auzonix.zoosystem.event.disparcher.EventDispatcher;
 import dequelite.auzonix.zoosystem.event.dto.SystemEventDto;
 import lombok.RequiredArgsConstructor;
@@ -16,20 +17,6 @@ import java.util.*;
 @RequiredArgsConstructor
 public class CompareAnalyzedPagesService {
     private final EventDispatcher eventDispatcher;
-
-    private final Map<Role, AriaRole> rolesToFind = Map.ofEntries(
-            Map.entry(Role.BUTTON, AriaRole.BUTTON),
-            Map.entry(Role.LINK, AriaRole.LINK),
-            Map.entry(Role.TEXTBOX, AriaRole.TEXTBOX),
-            Map.entry(Role.HEADING, AriaRole.HEADING),
-            Map.entry(Role.PARAGRAPH, AriaRole.PARAGRAPH),
-            Map.entry(Role.CHECKBOX, AriaRole.CHECKBOX),
-            Map.entry(Role.RADIO, AriaRole.RADIO),
-            Map.entry(Role.SWITCH, AriaRole.SWITCH),
-            Map.entry(Role.COMBOBOX, AriaRole.COMBOBOX),
-            Map.entry(Role.OPTION, AriaRole.OPTION),
-            Map.entry(Role.SPINBUTTON, AriaRole.SPINBUTTON)
-    );
 
     public ComparedPagesDto compare(
             AnalyzedAppPageDto prevAnalyze,
@@ -43,7 +30,7 @@ public class CompareAnalyzedPagesService {
         List<PageElementDto> existingElements = new ArrayList<>();
         List<PageElementDto> notExistingElements = new ArrayList<>();
 
-        for(Map.Entry<Role, AriaRole> entry : rolesToFind.entrySet()) {
+        for(Map.Entry<Role, AriaRole> entry : RoleMapper.rolesToAria.entrySet()) {
             Role role = entry.getKey();
 
             List<PageElementDto> prevElements = prevAnalyze.elements().stream()

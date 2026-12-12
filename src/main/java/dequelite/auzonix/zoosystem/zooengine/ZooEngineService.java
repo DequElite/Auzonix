@@ -3,6 +3,8 @@ package dequelite.auzonix.zoosystem.zooengine;
 import dequelite.auzonix.zoosystem.app_analyzer.ai_analyzers.AnalyzeAppIdeaService;
 import dequelite.auzonix.zoosystem.app_analyzer.ai_analyzers.AnalyzeAppTasksService;
 import dequelite.auzonix.zoosystem.app_analyzer.ai_analyzers.dto.AnalyzedTasksDto;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.AnalyzePageTree;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.PageTreeDto;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AriaAnalyzers.AnalyzeBrowserDiscoveryService;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppIdeaDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppPageDto;
@@ -20,8 +22,10 @@ import dequelite.auzonix.zoosystem.zooengine.dto.ZooEngineResponseDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 @Slf4j
@@ -42,6 +46,8 @@ public class ZooEngineService {
     private final ErrorCollectorService errorCollectorService;
     private final TestActionCollectorService testActionCollectorService;
 
+    private final AnalyzePageTree analyzePageTree;
+
     public ZooEngineResponseDto start(
             String appDocument,
             PageDto page,
@@ -52,6 +58,22 @@ public class ZooEngineService {
 
         String formattedAppDocument = MarkdownTextFormatter.of(appDocument);
 
+//        //WARN: тестирую анализатор аксесебилити три \ потом все вернуть
+//        PageTreeDto pageTreeDto = this.analyzePageTree.analyze(page, browserSettings);
+//        try {
+//            String json = new ObjectMapper()
+//                    .writerWithDefaultPrettyPrinter()
+//                    .writeValueAsString(pageTreeDto);
+//            log.info("PAGETREEEE:\n{}", json);
+//        } catch (Exception e) {
+//            log.error("Failed to serialize PageTreeDto to JSON", e);
+//        }////////////////
+//
+//        return new ZooEngineResponseDto(
+//                List.of(),
+//                this.errorCollectorService.getErrors(),
+//                Map.of()
+//        );
         AnalyzedAppIdeaDto analyzedAppIdeaDto = analyzeAppIdea(formattedAppDocument);
 
         AnalyzedTasksDto analyzedAppTasksDto = analyzeAppTasks(

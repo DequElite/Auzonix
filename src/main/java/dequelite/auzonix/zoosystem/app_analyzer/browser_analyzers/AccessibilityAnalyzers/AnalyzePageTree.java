@@ -13,11 +13,13 @@ import dequelite.auzonix.zoosystem.app_analyzer.dto.Role;
 import dequelite.auzonix.zoosystem.browser_manadger.dto.BrowserSession;
 import dequelite.auzonix.zoosystem.browser_manadger.dto.BrowserSettings;
 import dequelite.auzonix.zoosystem.browser_manadger.factory.BrowserFactory;
+import dequelite.auzonix.zoosystem.common.AccessibilityRoleMapper;
 import dequelite.auzonix.zoosystem.error_collector.ErrorCollectorService;
 import dequelite.auzonix.zoosystem.error_collector.dto.SystemErrorDto;
 import dequelite.auzonix.zoosystem.event.disparcher.EventDispatcher;
 import dequelite.auzonix.zoosystem.event.dto.SystemEventDto;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.xml.sax.Locator;
 import org.yaml.snakeyaml.Yaml;
@@ -30,6 +32,7 @@ import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class AnalyzePageTree {
     private final Yaml yaml;
 
@@ -78,6 +81,7 @@ public class AnalyzePageTree {
         analyzedPage.setUrl(pageDto.url());
 
         String accessibilityTree = page.locator("body").ariaSnapshot();
+
         List<PageTreeElementDto> pageElements = this.analyzePageTreeElements(accessibilityTree);
         analyzedPage.setElements(pageElements);
 
@@ -99,10 +103,17 @@ public class AnalyzePageTree {
     }
 
     private void parseList(List<?> list, List<PageTreeElementDto> elements) {
-        for(Object item : list) {
-            if(!(item instanceof Map<?, ?> treeMap)) continue;
-
-            this.parseMap(treeMap, elements);
+        for (Object item : list) {
+            if (item == null) {
+                continue;
+            }
+            if (item instanceof Map<?, ?> treeMap) {
+                this.parseMap(treeMap, elements);
+            } else {
+                PageTreeElementDto element = this.parseDescription(String.valueOf(item));
+                element.setChildren(new ArrayList<>());
+                elements.add(element);
+            }
         }
     }
 
@@ -147,7 +158,7 @@ public class AnalyzePageTree {
         String[] parts = desc.split(" ", 2);
 
         String rawRole = parts[0].toUpperCase();
-        element.setRole(AriaRole.valueOf(rawRole));
+        element.setRole(AccessibilityRoleMapper.mapWithDetails(rawRole).resolvedRole());
 
         if(parts.length < 2) {
             element.setName(null);
