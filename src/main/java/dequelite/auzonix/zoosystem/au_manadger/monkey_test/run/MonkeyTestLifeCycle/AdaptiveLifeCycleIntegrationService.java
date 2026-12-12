@@ -1,24 +1,18 @@
 package dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.MonkeyTestLifeCycle;
 
 import com.microsoft.playwright.Page;
-import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AnalyzeBrowserDiscoveryService;
-import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.CompareAnalyzedPagesService;
-import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.dto.ComparedPagesDto;
-import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppIdeaDto;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AriaAnalyzers.AnalyzeBrowserDiscoveryService;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AriaAnalyzers.CompareAnalyzedPagesService;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AriaAnalyzers.dto.ComparedPagesDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppPageDto;
-import dequelite.auzonix.zoosystem.app_analyzer.dto.PageDto;
-import dequelite.auzonix.zoosystem.app_analyzer.dto.Role;
-import dequelite.auzonix.zoosystem.au_manadger.au_types.dto.AuTypeDto;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.MonkeyTestState;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.RunMonkeyTestService;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.dto.DecidedScenarioDto;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.dto.MonkeyTestSpec;
-import dequelite.auzonix.zoosystem.browser_manadger.dto.BrowserSettings;
 import dequelite.auzonix.zoosystem.event.disparcher.EventDispatcher;
 import dequelite.auzonix.zoosystem.event.dto.SystemEventDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.ChSIntermediateStepDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.ChSStepDto;
-import dequelite.auzonix.zoosystem.scenario_manadger.dto.ChaosScenarioDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.generating.GenerateScenarioIntermediateStepService;
 import dequelite.auzonix.zoosystem.test_action_collector.dto.MonkeyTestActionDto;
 import dequelite.auzonix.zoosystem.test_action_collector.dto.TestActionType;

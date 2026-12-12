@@ -11,5 +11,6 @@ public enum Role {
     SWITCH,
     COMBOBOX,
     OPTION,
-    SPINBUTTON
+    SPINBUTTON,
+    GENERIC
 }

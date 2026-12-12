@@ -1,4 +1,4 @@
-package dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.dto;
+package dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AriaAnalyzers.dto;
 
 import dequelite.auzonix.zoosystem.app_analyzer.dto.PageElementDto;
 

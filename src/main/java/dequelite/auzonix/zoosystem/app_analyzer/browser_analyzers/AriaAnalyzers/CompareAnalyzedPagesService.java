@@ -1,18 +1,16 @@
-package dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers;
+package dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AriaAnalyzers;
 
 import com.microsoft.playwright.options.AriaRole;
-import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.dto.ComparedPagesDto;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AriaAnalyzers.dto.ComparedPagesDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppPageDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.PageElementDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.Role;
-import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.RunMonkeyTestService;
 import dequelite.auzonix.zoosystem.event.disparcher.EventDispatcher;
 import dequelite.auzonix.zoosystem.event.dto.SystemEventDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor

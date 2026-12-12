@@ -6,6 +6,7 @@ import com.microsoft.playwright.options.AriaRole;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.Role;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.MonkeyTestState;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.dto.MonkeyTestSpec;
+import dequelite.auzonix.zoosystem.common.RoleMapper;
 import dequelite.auzonix.zoosystem.error_collector.dto.TestErrorDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.ChSStepDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.ChaosScenarioDto;
@@ -29,7 +30,7 @@ public class ElementInteractionService {
             MonkeyTestSpec spec,
             Page page
     ) {
-        AriaRole role = this.getAriaRole(step.targetElement().role());
+        AriaRole role = RoleMapper.getRoleToAria(step.targetElement().role());
 
         Locator locator = this.locatorService.locateElement(
                 step,
@@ -47,21 +48,4 @@ public class ElementInteractionService {
         );
     }
 
-    private AriaRole getAriaRole(Role role) {
-        return switch (role) {
-            case BUTTON -> AriaRole.BUTTON;
-            case LINK -> AriaRole.LINK;
-            case TEXTBOX -> AriaRole.TEXTBOX;
-            case HEADING -> AriaRole.HEADING;
-            case CHECKBOX -> AriaRole.CHECKBOX;
-            case RADIO -> AriaRole.RADIO;
-            case SWITCH -> AriaRole.SWITCH;
-            case COMBOBOX -> AriaRole.COMBOBOX;
-            case OPTION -> AriaRole.OPTION;
-            case SPINBUTTON -> AriaRole.SPINBUTTON;
-            case PARAGRAPH -> throw new IllegalArgumentException(
-                    "PARAGRAPH does not have a corresponding AriaRole"
-            );
-        };
-    }
 }

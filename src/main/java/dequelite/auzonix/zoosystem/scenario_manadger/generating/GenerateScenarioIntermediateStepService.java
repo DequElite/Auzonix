@@ -1,11 +1,10 @@
 package dequelite.auzonix.zoosystem.scenario_manadger.generating;
 
 import dequelite.auzonix.zoosystem.ai.GenerateScenarioIntermediateStepPrompt;
-import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.dto.ComparedPagesDto;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AriaAnalyzers.dto.ComparedPagesDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppIdeaDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppPageDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.PageElementDto;
-import dequelite.auzonix.zoosystem.app_analyzer.dto.Role;
 import dequelite.auzonix.zoosystem.au_manadger.au_types.dto.AuTypeDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.*;
 import lombok.RequiredArgsConstructor;

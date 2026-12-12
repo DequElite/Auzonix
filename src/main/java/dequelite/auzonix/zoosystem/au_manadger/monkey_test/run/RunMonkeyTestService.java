@@ -1,18 +1,12 @@
 package dequelite.auzonix.zoosystem.au_manadger.monkey_test.run;
 
 import com.microsoft.playwright.*;
-import com.microsoft.playwright.options.AriaRole;
 import dequelite.auzonix.zoosystem.app_analyzer.ai_analyzers.dto.AnalyzedTasksDto;
-import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AnalyzeBrowserDiscoveryService;
-import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.CompareAnalyzedPagesService;
-import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.dto.ComparedPagesDto;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AriaAnalyzers.AnalyzeBrowserDiscoveryService;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.*;
 import dequelite.auzonix.zoosystem.au_manadger.au_types.dto.AuTypeDto;
-import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.ElementIntecration.ActService;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.ElementIntecration.ElementInteractionService;
-import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.ElementIntecration.LocatorService;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.MonkeyTestLifeCycle.AdaptiveLifeCycleIntegrationService;
-import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.dto.DecidedScenarioDto;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.dto.MonkeyTestSpec;
 import dequelite.auzonix.zoosystem.browser_manadger.dto.BrowserSession;
 import dequelite.auzonix.zoosystem.browser_manadger.dto.BrowserSettings;
@@ -26,14 +20,12 @@ import dequelite.auzonix.zoosystem.event.dto.SystemEventDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.ChSStepDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.ChaosScenarioDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.generating.GenerateChaosScenarioService;
-import dequelite.auzonix.zoosystem.scenario_manadger.generating.GenerateScenarioIntermediateStepService;
 import dequelite.auzonix.zoosystem.test_action_collector.dto.MonkeyTestActionDto;
 import dequelite.auzonix.zoosystem.test_action_collector.dto.TestActionType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 @RequiredArgsConstructor
