@@ -4,6 +4,7 @@ import dequelite.auzonix.zoosystem.app_analyzer.ai_analyzers.AnalyzeAppIdeaServi
 import dequelite.auzonix.zoosystem.app_analyzer.ai_analyzers.AnalyzeAppTasksService;
 import dequelite.auzonix.zoosystem.app_analyzer.ai_analyzers.dto.AnalyzedTasksDto;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.AnalyzePageTree;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.CompareAnalyzedPagesTreesService;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.PageTreeDto;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AriaAnalyzers.AnalyzeBrowserDiscoveryService;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppIdeaDto;
@@ -47,6 +48,7 @@ public class ZooEngineService {
     private final TestActionCollectorService testActionCollectorService;
 
     private final AnalyzePageTree analyzePageTree;
+    private final CompareAnalyzedPagesTreesService compareAnalyzedPagesTreesService;
 
     public ZooEngineResponseDto start(
             String appDocument,
@@ -58,55 +60,66 @@ public class ZooEngineService {
 
         String formattedAppDocument = MarkdownTextFormatter.of(appDocument);
 
-//        //WARN: тестирую анализатор аксесебилити три \ потом все вернуть
-//        PageTreeDto pageTreeDto = this.analyzePageTree.analyze(page, browserSettings);
-//        try {
-//            String json = new ObjectMapper()
-//                    .writerWithDefaultPrettyPrinter()
-//                    .writeValueAsString(pageTreeDto);
-//            log.info("PAGETREEEE:\n{}", json);
-//        } catch (Exception e) {
-//            log.error("Failed to serialize PageTreeDto to JSON", e);
-//        }////////////////
-//
-//        return new ZooEngineResponseDto(
-//                List.of(),
-//                this.errorCollectorService.getErrors(),
-//                Map.of()
-//        );
-        AnalyzedAppIdeaDto analyzedAppIdeaDto = analyzeAppIdea(formattedAppDocument);
+        // WARN: тестирую анализатор accessibility tree и сравнение деревьев; потом вернуть боевую логику
+        PageTreeDto currentPageTree = this.analyzePageTree.analyze(page, browserSettings);
+        logPrettyJson("CURRENT_PAGE_TREE", currentPageTree);
 
-        AnalyzedTasksDto analyzedAppTasksDto = analyzeAppTasks(
-                formattedAppDocument,
-                analyzedAppIdeaDto
-        );
+        if (prevPageTree != null && currentPageTree != null) {
+            log.info(
+                    "Starting accessibility tree comparison: prevElementsCount={}, currentElementsCount={}",
+                    prevPageTree.getElements() != null ? prevPageTree.getElements().size() : 0,
+                    currentPageTree.getElements() != null ? currentPageTree.getElements().size() : 0
+            );
 
-        AnalyzedAppPageDto analyzedAppPage = analyzeAppPages(
-                page, browserSettings
-        );
+            this.compareAnalyzedPagesTreesService.compare(prevPageTree, currentPageTree);
 
-        List<ChaosScenarioDto> scenarios = generateChaosScenarios(
-                analyzedAppPage,
-                analyzedAppIdeaDto,
-                analyzedAppTasksDto,
-                auCount
-        );
-
-        this.runMonkeyTest(
-                scenarios, browserSettings,
-                page,
-                analyzedAppPage,
-                analyzedAppIdeaDto,
-                analyzedAppTasksDto
-        );
-
-        publishEvent(null, "======== FINISH ========");
+            log.info("Finished accessibility tree comparison");
+        } else {
+            log.info(
+                    "Skipping tree comparison: prevPageTree is {}, currentPageTree is {}",
+                    prevPageTree == null ? "null" : "present",
+                    currentPageTree == null ? "null" : "present"
+            );
+        }
 
         return new ZooEngineResponseDto(
-                scenarios,
+                List.of(),
                 this.errorCollectorService.getErrors(),
-                this.testActionCollectorService.getActions()
+                Map.of()
         );
+//        AnalyzedAppIdeaDto analyzedAppIdeaDto = analyzeAppIdea(formattedAppDocument);
+//
+//        AnalyzedTasksDto analyzedAppTasksDto = analyzeAppTasks(
+//                formattedAppDocument,
+//                analyzedAppIdeaDto
+//        );
+//
+//        AnalyzedAppPageDto analyzedAppPage = analyzeAppPages(
+//                page, browserSettings
+//        );
+//
+//        List<ChaosScenarioDto> scenarios = generateChaosScenarios(
+//                analyzedAppPage,
+//                analyzedAppIdeaDto,
+//                analyzedAppTasksDto,
+//                auCount
+//        );
+//
+//        this.runMonkeyTest(
+//                scenarios, browserSettings,
+//                page,
+//                analyzedAppPage,
+//                analyzedAppIdeaDto,
+//                analyzedAppTasksDto
+//        );
+//
+//        publishEvent(null, "======== FINISH ========");
+//
+//        return new ZooEngineResponseDto(
+//                scenarios,
+//                this.errorCollectorService.getErrors(),
+//                this.testActionCollectorService.getActions()
+//        );
     }
 
     private AnalyzedAppIdeaDto analyzeAppIdea(String appDocument) {
@@ -205,5 +218,21 @@ public class ZooEngineService {
                         message
                 )
         );
+    }
+
+    //WARN: убрать на боевой работе
+    private void logPrettyJson(String label, Object payload) {
+        if (payload == null) {
+            log.info("{}: null", label);
+            return;
+        }
+        try {
+            String json = new ObjectMapper()
+                    .writerWithDefaultPrettyPrinter()
+                    .writeValueAsString(payload);
+            log.info("{}:\n{}", label, json);
+        } catch (Exception e) {
+            log.error("Failed to serialize {} to JSON", label, e);
+        }
     }
 }
