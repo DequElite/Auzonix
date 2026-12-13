@@ -88,7 +88,7 @@ public class AnalyzePageTree {
         return analyzedPage;
     }
 
-    private List<PageTreeElementDto> analyzePageTreeElements(String accessibilityTree) {
+    public List<PageTreeElementDto> analyzePageTreeElements(String accessibilityTree) {
         Object rawTree = this.yaml.load(accessibilityTree);
 
         List<PageTreeElementDto> pageElements = new ArrayList<>();
