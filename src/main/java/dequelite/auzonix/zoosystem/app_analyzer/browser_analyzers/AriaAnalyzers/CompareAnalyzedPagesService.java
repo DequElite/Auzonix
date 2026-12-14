@@ -15,6 +15,7 @@ import java.util.*;
 
 @Service
 @RequiredArgsConstructor
+@Deprecated
 public class CompareAnalyzedPagesService {
     private final EventDispatcher eventDispatcher;
 

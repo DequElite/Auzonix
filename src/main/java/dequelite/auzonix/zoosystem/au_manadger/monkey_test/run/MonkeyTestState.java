@@ -1,10 +1,12 @@
 package dequelite.auzonix.zoosystem.au_manadger.monkey_test.run;
 
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.PageTreeDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppPageDto;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.dto.MonkeyTestSpec;
 import dequelite.auzonix.zoosystem.error_collector.dto.TestErrorDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.ChSStepDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.ChaosScenarioDto;
+import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
 
 import java.util.ArrayList;
@@ -16,7 +18,8 @@ public class MonkeyTestState {
     private final List<ChSStepDto> stepsToExecute;
     private final List<ChSStepDto> executedSteps = new ArrayList<>();
 
-    private AnalyzedAppPageDto currentPageAnalysis;
+    @Setter
+    private PageTreeDto currentPageAnalysis;
 
     private final List<TestErrorDto> errors = new ArrayList<>();
     private final AtomicInteger currentStepNumber = new AtomicInteger(0);
@@ -27,7 +30,7 @@ public class MonkeyTestState {
 
     public MonkeyTestState(
             MonkeyTestSpec spec,
-            AnalyzedAppPageDto currentPageAnalysis
+            PageTreeDto currentPageAnalysis
     ) {
         this.stepsToExecute = new ArrayList<>(spec.scenario().steps());
         this.currentPageAnalysis = currentPageAnalysis;
@@ -41,7 +44,7 @@ public class MonkeyTestState {
         return executedSteps;
     }
 
-    public AnalyzedAppPageDto getCurrentPageAnalysis() {
+    public PageTreeDto getCurrentPageAnalysis() {
         return currentPageAnalysis;
     }
 
@@ -55,10 +58,6 @@ public class MonkeyTestState {
 
     public long getScenarioStart() {
         return scenarioStart;
-    }
-
-    public void setCurrentPageAnalysis(AnalyzedAppPageDto currentPageAnalysis) {
-        this.currentPageAnalysis = currentPageAnalysis;
     }
 
     public AtomicBoolean getIsNavigated() {

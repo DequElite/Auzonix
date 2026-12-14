@@ -10,6 +10,7 @@ import dev.langchain4j.service.spring.AiService;
 import java.util.List;
 
 @AiService
+@Deprecated
 public interface AnalyzeAppPagePrompt {
 
     @UserMessage("""

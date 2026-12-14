@@ -30,7 +30,7 @@ public class ElementInteractionService {
             MonkeyTestSpec spec,
             Page page
     ) {
-        AriaRole role = RoleMapper.getRoleToAria(step.targetElement().role());
+        AriaRole role = step.targetElement().role();
 
         Locator locator = this.locatorService.locateElement(
                 step,

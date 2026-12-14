@@ -1,6 +1,6 @@
 Welcome to Auzonix repository! Here you can explore  new experimental system, and help it grow.
 
-### ==***26m11v9.b is now here***==
+### ==***Auzonix 0.3-Accessibility Roar [26m11v2.b]*** is now here==
 See the [CHANGELOG](./CHANGELOG.md) file for details.
 
 ## What is Auzonix?

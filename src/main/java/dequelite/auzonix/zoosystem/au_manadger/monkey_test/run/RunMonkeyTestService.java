@@ -2,6 +2,8 @@ package dequelite.auzonix.zoosystem.au_manadger.monkey_test.run;
 
 import com.microsoft.playwright.*;
 import dequelite.auzonix.zoosystem.app_analyzer.ai_analyzers.dto.AnalyzedTasksDto;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.AnalyzePageTree;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.PageTreeDto;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AriaAnalyzers.AnalyzeBrowserDiscoveryService;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.*;
 import dequelite.auzonix.zoosystem.au_manadger.au_types.dto.AuTypeDto;
@@ -41,14 +43,15 @@ public class RunMonkeyTestService {
     private final BrowserFactory browserFactory;
 
     private final AdaptiveLifeCycleIntegrationService adaptiveLifeCycleIntegrationService;
-    private final AnalyzeBrowserDiscoveryService analyzeBrowserDiscoveryService;
     private final GenerateChaosScenarioService generateChaosScenarioService;
+
+    private final AnalyzePageTree analyzePageTree;
 
     public void run(
             ChaosScenarioDto chaosScenario,
             BrowserSettings browserSettings,
             PageDto pageDto,
-            AnalyzedAppPageDto analyzedAppPage,
+            PageTreeDto analyzedAppPage,
             AnalyzedAppIdeaDto appIdeaAnalysis,
             AnalyzedTasksDto analyzedTasksDto,
             AuTypeDto auType
@@ -64,11 +67,9 @@ public class RunMonkeyTestService {
         );
         MonkeyTestState state = new MonkeyTestState(
             spec,
-            new AnalyzedAppPageDto(
-                    analyzedAppPage.metadata(),
-                    analyzedAppPage.elementsCount(),
-                    analyzedAppPage.elementsCountByRoles(),
-                    analyzedAppPage.elements()
+            new PageTreeDto(
+                    analyzedAppPage.getUrl(),
+                    analyzedAppPage.getElements()
             )
         );
         publishEvent(new MonkeyTestActionDto(
@@ -189,7 +190,7 @@ public class RunMonkeyTestService {
                             .formatted(
                                     step.stepNumber(),
                                     step.action(),
-                                    step.targetElement().id(),
+                                    step.targetElement().name(),
                                     step.targetElement().role(),
                                     step.fillValue()
                             ),
@@ -220,7 +221,7 @@ public class RunMonkeyTestService {
                 ));
 
                 state.setCurrentPageAnalysis(
-                        this.analyzeBrowserDiscoveryService.analyzePage(
+                        this.analyzePageTree.analyzePage(
                                 page,
                                 new PageDto(
                                         page.title(),

@@ -4,6 +4,7 @@ package dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.ElementIntecrati
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.PageTreeElementAttributeDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AttributesDto;
 import dequelite.auzonix.zoosystem.error_collector.dto.ErrorType;
 import dequelite.auzonix.zoosystem.error_collector.dto.TestErrorDto;
@@ -11,10 +12,24 @@ import dequelite.auzonix.zoosystem.scenario_manadger.dto.ChSStepDto;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class LocatorService {
+
+    private static final List<String> ATTRIBUTE_PRIORITY = List.of(
+            "id",
+            "data-testid",
+            "data-test",
+            "data-cy",
+            "name",
+            "placeholder",
+            "aria-label",
+            "title"
+    );
+
     public Locator locateElement(
             ChSStepDto step,
             Page page,
@@ -54,37 +69,16 @@ public class LocatorService {
         }
     }
 
-    private Locator attributesLocator(
+    private Locator ariaLocator(
             ChSStepDto step,
-            Page page
+            Page page,
+            AriaRole role
     ) {
-        AttributesDto attributes = step.targetElement().attributes();
-
-        List<String> selectors = new ArrayList<>();
-
-        if (attributes.id() != null && !attributes.id().isEmpty()) {
-            selectors.add("[id='%s']".formatted(attributes.id()));
-        }
-
-        if (attributes.placeholder() != null && !attributes.placeholder().isEmpty()) {
-            selectors.add("[placeholder='%s']".formatted(attributes.placeholder()));
-        }
-
-        if (attributes.name() != null && !attributes.name().isEmpty()) {
-            selectors.add("[name='%s']".formatted(attributes.name()));
-        }
-
-        if (attributes.ariaLabel() != null && !attributes.ariaLabel().isEmpty()) {
-            selectors.add("[aria-label='%s']".formatted(attributes.ariaLabel()));
-        }
-
-        if (selectors.isEmpty()) {
-            return null;
-        }
-
-        String selector = String.join("", selectors);
-
-        Locator locator = page.locator(selector);
+        Locator locator = page.getByRole(
+                role,
+                new Page.GetByRoleOptions()
+                        .setName(step.targetElement().name())
+        );
 
         int count = locator.count();
 
@@ -95,26 +89,88 @@ public class LocatorService {
         return null;
     }
 
-    private Locator ariaLocator(
+    private Locator attributesLocator(
             ChSStepDto step,
-            Page page,
-            AriaRole role
+            Page page
     ) {
-        AttributesDto attributes = step.targetElement().attributes();
+        List<PageTreeElementAttributeDto> attributes =
+                step.targetElement().attributes();
 
-        Locator locator = page.getByRole(
-                role,
-                new Page.GetByRoleOptions()
-                        .setName(attributes.content())
-        );
+        if (attributes == null || attributes.isEmpty()) {
+            return null;
+        }
 
-        int count = locator.count();
+        Map<String, String> availableAttributes = new HashMap<>();
 
-        if (count == 1) {
-            return locator;
+        for (PageTreeElementAttributeDto attribute : attributes) {
+            if (attribute == null
+                    || attribute.getName() == null
+                    || attribute.getValue() == null
+                    || attribute.getValue().isBlank()) {
+                continue;
+            }
+
+            if (ATTRIBUTE_PRIORITY.contains(attribute.getName())) {
+                availableAttributes.putIfAbsent(
+                        attribute.getName(),
+                        attribute.getValue()
+                );
+            }
+        }
+
+        List<String> selectors = new ArrayList<>();
+
+        for (String attributeName : ATTRIBUTE_PRIORITY) {
+            String value = availableAttributes.get(attributeName);
+
+            if (value != null) {
+                selectors.add(attributeSelector(attributeName, value));
+            }
+        }
+
+        for (String selector : selectors) {
+            Locator locator = page.locator(selector);
+
+            if (uniqueVisible(locator)) {
+                return locator;
+            }
+        }
+
+        for (int i = 0; i < selectors.size(); i++) {
+            for (int j = i + 1; j < selectors.size(); j++) {
+
+                String selector = selectors.get(i) + selectors.get(j);
+
+                Locator locator = page.locator(selector);
+
+                if (uniqueVisible(locator)) {
+                    return locator;
+                }
+            }
         }
 
         return null;
+    }
+
+    private String attributeSelector(
+            String name,
+            String value
+    ) {
+        return "[%s=%s]".formatted(name, cssString(value));
+    }
+
+    private String cssString(String value) {
+        String escaped = value
+                .replace("\\", "\\\\")
+                .replace("'", "\\'")
+                .replace("\n", "\\a ")
+                .replace("\r", "\\d ");
+
+        return "'" + escaped + "'";
+    }
+
+    private boolean uniqueVisible(Locator locator) {
+        return locator.count() == 1 && locator.isVisible();
     }
 
 }

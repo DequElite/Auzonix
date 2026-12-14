@@ -21,6 +21,7 @@ import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
+@Deprecated
 public class AnalyzeBrowserDiscoveryService {
     private final EventDispatcher eventDispatcher;
     private final ErrorCollectorService errorCollectorService;

@@ -1,5 +1,7 @@
 package dequelite.auzonix.zoosystem.ai;
 
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.PageTreeDto;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.PageTreeElementWithParentDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppIdeaDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppPageDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.PageElementDto;
@@ -31,41 +33,40 @@ public interface GenerateScenarioIntermediateStepPrompt {
             1. Application Core Idea (AnalyzeAppIdea):
                 {{appIdeaAnalysisJson}}
             2. Previous Page Analysis (the page state before the latest action):
-                {{prevAnalyzeJson}
+                {{prevAnalyzeJson}}
             3. Elements Removed From The Page:
                 {{removedElementsJson}}
             4. Newly Appeared Elements:
                 {{newElementsJson}}
-            5. Current Scenario:
+            5. Existing but modified elements:
+                {{modifiedElements}}
+            6. Current Scenario:
                 {{prevScenarioJson}}
-            6. Last Executed Step Number:
+            7. Last Executed Step Number:
                 {{currentStepNum}}
             
              YOUR TASK
-            Your task is to analyze the current situation of the Autonomous User and generate ONLY ONE NEXT ACTION (step) that the user would naturally perform.
-            You must consider all provided context before making your decision.
-             1. Determine User Goal: Based on the global application idea (AnalyzeAppIdea), determine what a user with your profile ({{auTypeName}}) would naturally try to achieve on this specific page.  Also use current scenario to understand what the user  was originally trying to achieve, what actions have already been performed (use currentStepNum to understand) and what the next logical action would it be.
-             2. Analyze the previous page analysis together with the elements that appeared and disappeared after the last executed action. Determine what has changed on the page, which  previously available elements have disappeared. Summary, you must understand what have been changed on page
-             3. Determine whether the remaining steps of the current scenario are still appropriate based on the current page state. You must decide what to do: 1. continue the current scenario  - the remaining steps are still achievable, you only generating an additional intermediate step that should be executed immediately after the last executed step; 2. cut the remaining scenario - the remaining steps are no longer relevant, and cannot be performed (due to reason based on current page state), you only generating a new next step that will continue after last performed step. You must decide this based on the actual page changes and the scenario context. Set "cutScenario" to true if the remaining scenario should be discarded, otherwise set it to false.
-             4. Generate exactly ONE next action that represents the most natural behavior of the Autonomous User in the current situation. The generated step must follow logically from the last  executed step and the current page state and apply profile behavior
+            Analyze the application state and generate **exactly ONE next action** that your AU would naturally perform.
+            Follow these steps:
+            1. **Determine the user's goal.** Use the application idea, AU profile, and current scenario to understand what the user is trying to achieve, what has already been done, and what action would naturally follow.
+            2. **Reconstruct the current page state.** Compare the previous analysis with the removed, newly appeared, and modified elements. Determine which elements are currently available and how the page has changed.
+            3. **Evaluate the remaining scenario.** Decide whether its remaining steps are still relevant and achievable:
+                - `cutScenario: false` — the remaining steps are still achievable. Generate an additional intermediate action to be executed immediately after the last executed step.
+                - `cutScenario: true` — page changes make the remaining steps irrelevant or impossible. Discard them and generate a new action that continues from the current state.
+            4. **Generate one natural action.** It must logically follow the last executed step, reflect the current page state, and be consistent with the AU profile.
              5.  Apply Profile Behavior. Your behavior must remain consistent with the Autonomous User profile throughout the decision-making process. Do not suddenly behave like an experienced developer, QA engineer, or perfectly rational user if the selected profile does not support such behavior:
             {{profileBehavior}}
             
-             CRITICAL CONSTRAINTS
-            - Generate exactly ONE next step, not an entire scenario.
-            - Perform actions strictly on elements that are currently available according to the provided page analysis and state changes.
-            - Never target an element that has been removed from the page.
-            - Perform actions strictly on INTERACTIVE elements (those with non-empty supportedActions).
-            - Each action must be supported by the target element's declared supportedActions.
-            - If "action" is "FILL", "fillValue" MUST contain a string (valid or invalid depending on profile behavior).
-            - If "action" is not "FILL", "fillValue" MUST be null.
-            - Map targetElement fields exactly as declared in the page analysis.
-            - Never use an action on an element whose role is incompatible with that action.
-            - For "SELECTOPTION", "fillValue" MUST contain the exact value of the option to select.
-            - For BUTTON and LINK elements, "attributes.content" MUST be exactly the visible text if available in the analysis.
-            - If the page changes do not require abandoning the remaining scenario, do not set "cutScenario" to true unnecessarily.
-            - The generated action must be a realistic action for the current user profile, not an action designed to test the application systematically.
-            - Output MUST be strictly valid JSON: no Markdown code fences, no greetings, and no explanatory prose.
+            CRITICAL CONSTRAINTS
+            - Generate exactly **one next step**, never an entire scenario.
+            - Target only elements currently available on the reconstructed page. Never interact with removed elements.
+            - Target only interactive elements.
+            - Map `targetElement` fields exactly according to the page analysis and required output structure.
+            - For `FILL`, `fillValue` must be a string. Its validity must reflect the AU profile.
+            - For all other actions, `fillValue` must be `null`.
+            - For `SELECTOPTION`, `fillValue` must contain the exact value of the option to select.
+            - Do not set `cutScenario` to `true` unless the remaining scenario is genuinely irrelevant or impossible due to the current page state.
+            - Never perform systematic testing. Choose actions based on realistic user intentions and profile-driven behavior.
             
              PROFILE-SPECIFIC RULES
             {{rules}}
@@ -73,26 +74,32 @@ public interface GenerateScenarioIntermediateStepPrompt {
              COMPLETION RULES
             {{completionRule}}
             
-            REQUIRED OUTPUT JSON STRUCTURE
-             { 
-             "cutScenario": false,
-             "step":{
-                   "stepNumber": 1,
-                   "purpose": "string (why the user performs this action, explaining any profile-driven mistake or decision)",
-                   "action":"CLICK" | "FILL" | "CHECK" | "UNCHECK" | "SELECTOPTION",
-                   "targetElement": {
-                     "id": "string (matching page element ID)",
-                   },
-                   "fillValue": "string" | null
-                 }
-             }
+             REQUIRED OUTPUT JSON STRUCTURE
+            Return strictly valid JSON with no Markdown, explanations, or additional text.
+            The `stepNumber` must be the next sequential number after `currentStepNum`.
+            Allowed `action` values: `CLICK`, `FILL`, `CHECK`, `UNCHECK`, `SELECTOPTION`.
+            Allowed `role` values: `BUTTON`, `LINK`, `TEXTBOX`, `HEADING`, `PARAGRAPH`, `CHECKBOX`, `RADIO`, `SWITCH`, `COMBOBOX`, `OPTION`, `SPINBUTTON`.
+            {
+            "cutScenario": false,
+            "step":{
+                  "stepNumber": 1,
+                  "purpose": "string (why the user performs this action, explaining any profile-driven mistake or decision)",
+                  "action":"CLICK" | "FILL" | "CHECK" | "UNCHECK" | "SELECTOPTION",
+                  "targetElement": {
+                    "role": "BUTTON" | "LINK" | "TEXTBOX" | "HEADING" | "PARAGRAPH" | "CHECKBOX" | "RADIO" | "SWITCH" | "COMBOBOX" | "OPTION" | "SPINBUTTON",
+            		"name": string,
+                  },
+                  "fillValue": "string" | null
+                }
+            }
             """)
     RawChSIntermediateStepDto generate(
             @V("appIdeaAnalysisJson") AnalyzedAppIdeaDto appIdeaAnalysisJson,
-            @V("prevAnalyzeJson") AnalyzedAppPageDto prevAnalyzedPage,
+            @V("prevAnalyzeJson") String prevAnalyzedPage,
 
-            @V("removedElementsJson") List<PageElementDto> removedElementsJson,
-            @V("newElementsJson") List<PageElementDto> newElementsJson,
+            @V("removedElementsJson") List<PageTreeElementWithParentDto> removedElementsJson,
+            @V("newElementsJson")  List<PageTreeElementWithParentDto> newElementsJson,
+            @V("modifiedElements")  List<PageTreeElementWithParentDto> modifiedElements,
             @V("prevScenarioJson") ChaosScenarioDto prevScenarioJson,
             @V("currentStepNum") Integer currentStepNum,
 

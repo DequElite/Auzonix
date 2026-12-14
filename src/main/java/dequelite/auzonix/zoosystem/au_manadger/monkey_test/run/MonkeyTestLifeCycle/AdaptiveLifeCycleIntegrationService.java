@@ -1,6 +1,10 @@
 package dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.MonkeyTestLifeCycle;
 
 import com.microsoft.playwright.Page;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.AnalyzePageTree;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.CompareAnalyzedPagesTreesService;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.CompareTreesDto;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.PageTreeDto;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AriaAnalyzers.AnalyzeBrowserDiscoveryService;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AriaAnalyzers.CompareAnalyzedPagesService;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AriaAnalyzers.dto.ComparedPagesDto;
@@ -26,22 +30,20 @@ import java.util.*;
 public class AdaptiveLifeCycleIntegrationService {
     private final EventDispatcher eventDispatcher;
 
-    private final AnalyzeBrowserDiscoveryService analyzeBrowserDiscoveryService;
-    private final CompareAnalyzedPagesService compareAnalyzedPagesService;
+    private final AnalyzePageTree analyzePageTree;
+    private final CompareAnalyzedPagesTreesService compareAnalyzedPagesTreesService;
     private final GenerateScenarioIntermediateStepService generateScenarioIntermediateStepService;
 
-    public AnalyzedAppPageDto applyNextStep(
+    public PageTreeDto applyNextStep(
             DecidedScenarioDto decidedScenarioDto,
             List<ChSStepDto> stepsToExecute,
             List<ChSStepDto> executedSteps
     ) {
 
-        AnalyzedAppPageDto newAnalyzedPage = decidedScenarioDto.analyzedAppPage();
-        AnalyzedAppPageDto currentPageAnalyze = new AnalyzedAppPageDto(
-                newAnalyzedPage.metadata(),
-                newAnalyzedPage.elementsCount(),
-                newAnalyzedPage.elementsCountByRoles(),
-                newAnalyzedPage.elements()
+        PageTreeDto newAnalyzedPage = decidedScenarioDto.analyzedAppPage();
+        PageTreeDto currentPageAnalyze = new PageTreeDto(
+                newAnalyzedPage.getUrl(),
+                newAnalyzedPage.getElements()
         );
 
         if(decidedScenarioDto.chSIntermediateStep().cutScenario()) {
@@ -91,8 +93,8 @@ public class AdaptiveLifeCycleIntegrationService {
                 state.getCurrentStepNumber().get()
         ));
 
-        AnalyzedAppPageDto newAnalyzedPage =
-                this.analyzeBrowserDiscoveryService.analyzePage(
+        PageTreeDto newAnalyzedPage =
+                this.analyzePageTree.analyzePage(
                         page,
                         spec.pageDto()
                 );
@@ -114,7 +116,7 @@ public class AdaptiveLifeCycleIntegrationService {
                 "[LIFECYCLE] NEW PAGE ANALYSIS:\n" +
                         newAnalyzedPage);
 
-        ComparedPagesDto comparedPagesDto = this.compareAnalyzedPagesService.compare(
+        CompareTreesDto comparedPagesDto = this.compareAnalyzedPagesTreesService.compare(
                 state.getCurrentPageAnalysis(),
                 newAnalyzedPage
         );
@@ -141,6 +143,7 @@ public class AdaptiveLifeCycleIntegrationService {
             ChSIntermediateStepDto intermediateStepDto = this.generateScenarioIntermediateStepService.generate(
                     spec.appIdea(),
                     state.getCurrentPageAnalysis(),
+                    newAnalyzedPage,
                     comparedPagesDto,
                     spec.auType(),
                     spec.scenario(),

@@ -1,3 +1,18 @@
+# 14.12.2026 - Auzonix 0.3 Release "Accessibility Roar" [0.3-26m12v2.b]
+
+This release focuses on improving accessibility-based page analysis and element interaction, making Auzonix more reliable when navigating dynamic web applications.
+
+**Key Improvements**
+- Accessibility Tree Analysis: Improved processing of browser accessibility trees to better understand page structure, elements, and their relationships.
+- Optimized Page Representation: Introduced a compact hierarchical JSON representation that preserves element nesting while removing unnecessary empty fields and reducing token consumption.
+- Enhanced Element Location: Improved element identification with a multi-level locator strategy based on accessibility roles, names, and HTML attributes.
+- Dynamic Page Understanding: Improved the handling of page changes by comparing previous and current page structures, identifying removed, new, and modified elements.
+
+**Goal of This Release**
+Make Artificial Users more aware of application structure and more reliable in their interactions, while keeping AI context compact and efficient.
+
+Auzonix continues to evolve toward realistic, adaptive Artificial User behavior rather than conventional scripted test automation.
+
 # 05.12.2026 - Adaptive Page Navigation and Fixes [0.2-26m11v9.b]
 
 ## Improved

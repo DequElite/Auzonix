@@ -3,6 +3,9 @@ package dequelite.auzonix.zoosystem.scenario_manadger.generating;
 import dequelite.auzonix.zoosystem.ai.GenerateChaosScenarioPrompt;
 import dequelite.auzonix.zoosystem.app_analyzer.ai_analyzers.dto.AnalyzedPagesDto;
 import dequelite.auzonix.zoosystem.app_analyzer.ai_analyzers.dto.AnalyzedTasksDto;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.PageTreeDto;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.PageTreeElementDto;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.PageTreeElementKeyDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppIdeaDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppPageDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.PageElementDto;
@@ -12,6 +15,7 @@ import dequelite.auzonix.zoosystem.au_manadger.au_types.dto.AuTypeDto;
 import dequelite.auzonix.zoosystem.event.disparcher.EventDispatcher;
 import dequelite.auzonix.zoosystem.event.dto.SystemEventDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.*;
+import dequelite.auzonix.zoosystem.text_formatters.PageTreeFormatterService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -36,10 +40,12 @@ public class GenerateChaosScenarioService {
 
     private final EventDispatcher eventDispatcher;
 
+    private final PageTreeFormatterService pageTreeFormatterService;
+
     private final ExecutorService executorService = Executors.newFixedThreadPool(4);
 
     public List<ChaosScenarioDto> generateChaosScenariosAsync(
-            AnalyzedAppPageDto analyzedAppPage,
+            PageTreeDto pageTreeDto,
             AnalyzedAppIdeaDto analyzedAppIdeaDto,
             AnalyzedTasksDto analyzedAppTasksDto,
             Integer auCount
@@ -69,7 +75,7 @@ public class GenerateChaosScenarioService {
                 .map(auType ->
                             CompletableFuture.supplyAsync(() -> {
                                 ChaosScenarioDto scenario = this.generateChaosScenario(
-                                        analyzedAppPage,
+                                        pageTreeDto,
                                         analyzedAppIdeaDto,
                                         analyzedAppTasksDto,
                                         auType
@@ -87,7 +93,7 @@ public class GenerateChaosScenarioService {
     }
 
     public ChaosScenarioDto generateChaosScenario(
-            AnalyzedAppPageDto analyzedPage,
+            PageTreeDto pageTreeDto,
             AnalyzedAppIdeaDto appIdeaAnalysis,
             AnalyzedTasksDto appTasksAnalysis,
             AuTypeDto auType
@@ -95,7 +101,7 @@ public class GenerateChaosScenarioService {
         RawChSDto rawScenario = this.generateChaosScenarioPrompt.analyze(
                 appIdeaAnalysis,
                 appTasksAnalysis.tasks(),
-                analyzedPage,
+                this.pageTreeFormatterService.format(pageTreeDto),
                 auType.id(),
                 auType.name(),
                 auType.domainKnowledge(),
@@ -104,15 +110,25 @@ public class GenerateChaosScenarioService {
                 auType.completionRule()
         );
 
-        Map<String, PageElementDto> pageElements = analyzedPage.elements().stream()
-                .collect(Collectors.toMap(
-                        PageElementDto::id,
-                        Function.identity()
-                ));
+        Map<PageTreeElementKeyDto, PageTreeElementDto> pageElements = new HashMap<>();
+        for(PageTreeElementDto el : pageTreeDto.getElements()) {
+            pageElements.put(
+                    new PageTreeElementKeyDto(
+                            el.getRole(),
+                            el.getName()
+                    ),
+                    el
+            );
+        }
 
         List<ChSStepDto> chsSteps = rawScenario.steps().stream()
                 .map(rawChSS -> {
-                    PageElementDto foundEl = pageElements.get(rawChSS.targetElement().id());
+                    PageTreeElementDto foundEl = pageElements.get(
+                            new PageTreeElementKeyDto(
+                                    rawChSS.targetElement().role(),
+                                    rawChSS.targetElement().name()
+                            )
+                    );
 
                     return new ChSStepDto(
                             rawChSS.stepNumber(),
@@ -120,9 +136,9 @@ public class GenerateChaosScenarioService {
                             rawChSS.action(),
                             rawChSS.fillValue(),
                             new ChSTargetElementDto(
-                                    rawChSS.targetElement().id(),
-                                    foundEl.role(),
-                                    foundEl.attributes()
+                                    foundEl.getRole(),
+                                    foundEl.getName(),
+                                    foundEl.getAttributes()
                             )
                     );
                 })
