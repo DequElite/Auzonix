@@ -1,3 +1,7 @@
+# **20.12.2026 - New Scenario Model [0.3-26m12v3.ft]**
+## **Improved**
+- Separated scenario generation tasks for initial scenarios and newly opened pages.
+- Improved intermediate scenario generation: AI can now generate multiple consecutive steps when necessary.
 # 14.12.2026 - Auzonix 0.3 Release "Accessibility Roar" [0.3-26m12v2.b]
 
 This release focuses on improving accessibility-based page analysis and element interaction, making Auzonix more reliable when navigating dynamic web applications.

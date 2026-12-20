@@ -23,9 +23,9 @@ Identifies a specific update within a public release.
 This system separates public release tracking from internal update tracking while preserving a recognizable versioning structure.
 
 # Current Version
-**`0.3-26m12v2.ft`**
+**`0.3-26m12v3.ft`**
 - `0.3` — current experimental public release (Auzonix Accessibility Roar).
-- `26m12v2.b` — second huge update of December 2026.
+- `26m12v3.ft` — third feature update of December 2026.
 
 **Release Status:** Experimental / Alpha
 

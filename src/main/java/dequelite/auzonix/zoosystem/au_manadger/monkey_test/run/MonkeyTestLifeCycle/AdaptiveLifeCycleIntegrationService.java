@@ -13,6 +13,8 @@ import dequelite.auzonix.zoosystem.event.disparcher.EventDispatcher;
 import dequelite.auzonix.zoosystem.event.dto.SystemEventDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.ChSIntermediateStepDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.ChSStepDto;
+import dequelite.auzonix.zoosystem.scenario_manadger.dto.IntermediateScenarioDto;
+import dequelite.auzonix.zoosystem.scenario_manadger.generating.GenerateIntermediateScenarioService;
 import dequelite.auzonix.zoosystem.scenario_manadger.generating.GenerateScenarioIntermediateStepService;
 import dequelite.auzonix.zoosystem.test_action_collector.dto.MonkeyTestActionDto;
 import dequelite.auzonix.zoosystem.test_action_collector.dto.TestActionType;
@@ -28,30 +30,23 @@ public class AdaptiveLifeCycleIntegrationService {
 
     private final AnalyzePageTree analyzePageTree;
     private final CompareAnalyzedPagesTreesService compareAnalyzedPagesTreesService;
-    private final GenerateScenarioIntermediateStepService generateScenarioIntermediateStepService;
+    private final GenerateIntermediateScenarioService generateIntermediateScenarioService;
 
-    public void applyNextStep(
+    public void applyNextSteps(
             DecidedScenarioDto decidedScenarioDto,
             List<ChSStepDto> stepsToExecute,
             List<ChSStepDto> executedSteps
     ) {
-
-        PageTreeDto newAnalyzedPage = decidedScenarioDto.analyzedAppPage();
-        PageTreeDto currentPageAnalyze = new PageTreeDto(
-                newAnalyzedPage.getUrl(),
-                newAnalyzedPage.getElements()
-        );
-
-        if(decidedScenarioDto.chSIntermediateStep().cutScenario()) {
+        if(decidedScenarioDto.intermediateScenario().cutScenario()) {
             stepsToExecute.clear();
             stepsToExecute.addAll(executedSteps);
-            stepsToExecute.add(decidedScenarioDto.chSIntermediateStep().step());
+            stepsToExecute.addAll(decidedScenarioDto.intermediateScenario().steps());
         } else {
             int insertIndex = executedSteps.size();
 
-            ChSStepDto newStep = decidedScenarioDto.chSIntermediateStep().step();
+            List<ChSStepDto> newSteps = decidedScenarioDto.intermediateScenario().steps();
 
-            stepsToExecute.add(insertIndex, newStep);
+            stepsToExecute.addAll(insertIndex, newSteps);
 
             for (int j = insertIndex; j < stepsToExecute.size(); j++) {
                 ChSStepDto oldStep = stepsToExecute.get(j);
@@ -78,12 +73,12 @@ public class AdaptiveLifeCycleIntegrationService {
         publishEvent(new MonkeyTestActionDto(
                 "INFO [SCENARIO]  DECIDING NEXT STEP id=%s step=%d"
                         .formatted(
-                                spec.scenario().id(),
+                                state.getScenario().id(),
                                 state.getCurrentStepNumber().get()
                         ),
                 spec.testId(),
                 TestActionType.DECIDING_NEXT_STEP,
-                spec.scenario().id(),
+                state.getScenario().id(),
                 state.getCurrentStepNumber().get()
         ));
 
@@ -93,77 +88,54 @@ public class AdaptiveLifeCycleIntegrationService {
                         spec.pageDto()
                 );
 
-        publishEvent(
-                null,
-                "[SCENARIO] Browser discovery completed. Scenario: %s, step: %d."
-                        .formatted(
-                                spec.scenario().id(),
-                                state.getCurrentStepNumber().get()
-                        )
-        );
-
-        publishEvent(null,
-                "[LIFECYCLE] PREVIOUS PAGE ANALYSIS:\n" +
-                        state.getCurrentPageAnalysis());
-
-        publishEvent(null,
-                "[LIFECYCLE] NEW PAGE ANALYSIS:\n" +
-                        newAnalyzedPage);
-
         CompareTreesDto comparedPagesDto = this.compareAnalyzedPagesTreesService.compare(
                 state.getCurrentPageAnalysis(),
                 newAnalyzedPage
         );
 
-        publishEvent(
-                null,
-                "[SCENARIO] Page comparison completed. New elements: " + comparedPagesDto.newElements() + " Removed elements: " + comparedPagesDto.notExistingElements()
-        );
-
-
-        if(!comparedPagesDto.notExistingElements().isEmpty() || !comparedPagesDto.newElements().isEmpty()) {
+        if(!comparedPagesDto.notExistingElements().isEmpty() || !comparedPagesDto.newElements().isEmpty() || !comparedPagesDto.modifiedElements().isEmpty()) {
             publishEvent(new MonkeyTestActionDto(
                     "INFO [SCENARIO] DECIDING NEW NEXT STEP id=%s steps=%d"
                             .formatted(
-                                    spec.scenario().id(),
+                                    state.getScenario().id(),
                                     state.getCurrentStepNumber().get()
                             ),
                     spec.testId(),
                     TestActionType.DECIDING_NEW_NEXT_STEP,
-                    spec.scenario().id(),
+                    state.getScenario().id(),
                     state.getCurrentStepNumber().get()
             ));
 
-            ChSIntermediateStepDto intermediateStepDto = this.generateScenarioIntermediateStepService.generate(
+            IntermediateScenarioDto intermediateScenarioDto = this.generateIntermediateScenarioService.generate(
                     spec.appIdea(),
                     state.getCurrentPageAnalysis(),
                     newAnalyzedPage,
                     comparedPagesDto,
                     spec.auType(),
-                    spec.scenario(),
+                    state.getScenario(),
                     state.getCurrentStepNumber().get()
             );
 
             publishEvent(
                     null,
-                    "[SCENARIO] Intermediate step generated successfully: " + intermediateStepDto
+                    "[SCENARIO] Intermediate step generated successfully: " + intermediateScenarioDto
             );
 
             return new DecidedScenarioDto(
                     newAnalyzedPage,
-                    intermediateStepDto
+                    intermediateScenarioDto
             );
         }
 
         publishEvent(new MonkeyTestActionDto(
                 "INFO [SCENARIO]  NEW NEXT STEP CANCELED id=%s steps=%d"
                         .formatted(
-                                spec.scenario().id(),
+                                state.getScenario().id(),
                                 state.getCurrentStepNumber().get()
                         ),
                 spec.testId(),
                 TestActionType.NEW_NEXT_STEP_CANCELED,
-                spec.scenario().id(),
+                state.getScenario().id(),
                 state.getCurrentStepNumber().get()
         ));
 

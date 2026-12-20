@@ -15,7 +15,7 @@ The current MVP provides the following capabilities:
 - **Concurrent Testing** — supports running multiple tests concurrently with different behavioral profiles.
 - **Error Collection** — collects system errors and errors encountered during test execution.
 - **Test Lifecycle Tracking** — provides information about the execution lifecycle of individual Artificial Users (it also tracks deciding - steps).
-- **Site Exploration** - The AI can autonomously navigate across pages to explore the entire website.***
+- **Site Exploration** - The AI can autonomously navigate across pages to explore the entire website.
 ## Known Limitations
 Auzonix is still in its early development stage. The following limitations apply to the current MVP:
 - **Experimental AI Behavior** — Artificial Users do not perfectly reproduce real human behavior. Their decisions depend on AI models, available context, and generated scenarios.

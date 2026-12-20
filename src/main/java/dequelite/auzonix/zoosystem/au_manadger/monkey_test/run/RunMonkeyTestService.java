@@ -8,6 +8,7 @@ import dequelite.auzonix.zoosystem.app_analyzer.dto.*;
 import dequelite.auzonix.zoosystem.au_manadger.au_types.dto.AuTypeDto;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.ElementIntecration.ElementInteractionService;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.MonkeyTestLifeCycle.AdaptiveLifeCycleIntegrationService;
+import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.MonkeyTestLifeCycle.NavigationLifeCycleIntegrationService;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.dto.DecidedScenarioDto;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.dto.MonkeyTestSpec;
 import dequelite.auzonix.zoosystem.browser_manadger.dto.BrowserSession;
@@ -43,9 +44,8 @@ public class RunMonkeyTestService {
     private final BrowserFactory browserFactory;
 
     private final AdaptiveLifeCycleIntegrationService adaptiveLifeCycleIntegrationService;
-    private final GenerateChaosScenarioService generateChaosScenarioService;
 
-    private final AnalyzePageTree analyzePageTree;
+    private final NavigationLifeCycleIntegrationService navigationLifeCycleIntegrationService;
 
     public void run(
             ChaosScenarioDto chaosScenario,
@@ -58,7 +58,6 @@ public class RunMonkeyTestService {
             ) {
         MonkeyTestSpec spec = new MonkeyTestSpec(
                 UUID.randomUUID(),
-                chaosScenario,
                 browserSettings,
                 pageDto,
                 appIdeaAnalysis,
@@ -66,7 +65,7 @@ public class RunMonkeyTestService {
                 analyzedTasksDto
         );
         MonkeyTestState state = new MonkeyTestState(
-            spec,
+            chaosScenario,
             new PageTreeDto(
                     analyzedAppPage.getUrl(),
                     analyzedAppPage.getElements()
@@ -125,7 +124,7 @@ public class RunMonkeyTestService {
                                 ),
                         spec.testId(),
                         TestActionType.FINISHED,
-                        spec.scenario().id(),
+                        state.getScenario().id(),
                         state.getCurrentStepNumber().get()
                 ));
 
@@ -196,7 +195,7 @@ public class RunMonkeyTestService {
                             ),
                     spec.testId(),
                     TestActionType.STEP_STARTED,
-                    spec.scenario().id(),
+                    state.getScenario().id(),
                     state.getCurrentStepNumber().get()
             ));
 
@@ -216,34 +215,15 @@ public class RunMonkeyTestService {
                                 ),
                         spec.testId(),
                         TestActionType.NAVIGATED,
-                        spec.scenario().id(),
+                        state.getScenario().id(),
                         state.getCurrentStepNumber().get()
                 ));
 
-                state.setCurrentPageAnalysis(
-                        this.analyzePageTree.analyzePage(
-                                page,
-                                new PageDto(
-                                        page.title(),
-                                        "",
-                                        page.url()
-                                )
-                        )
+                this.navigationLifeCycleIntegrationService.applyNavigation(
+                        state,
+                        spec,
+                        page
                 );
-
-                ChaosScenarioDto newScenario = this.generateChaosScenarioService
-                        .generateChaosScenario(
-                            state.getCurrentPageAnalysis(),
-                            spec.appIdea(),
-                            spec.analyzedTasksDto(),
-                            spec.auType()
-                        );
-
-                state.getStepsToExecute().clear();
-                state.getStepsToExecute().addAll(newScenario.steps());
-                state.getExecutedSteps().clear();
-
-                iteration = -1;
 
                 continue;
             }
@@ -255,8 +235,8 @@ public class RunMonkeyTestService {
             );
             state.setCurrentPageAnalysis(decidedScenarioDto.analyzedAppPage());
 
-            if(decidedScenarioDto.chSIntermediateStep() != null) {
-                this.adaptiveLifeCycleIntegrationService.applyNextStep(
+            if(decidedScenarioDto.intermediateScenario() != null && decidedScenarioDto.intermediateScenario().needIntermediateScenario()) {
+                this.adaptiveLifeCycleIntegrationService.applyNextSteps(
                         decidedScenarioDto,
                         state.getStepsToExecute(),
                         state.getExecutedSteps()

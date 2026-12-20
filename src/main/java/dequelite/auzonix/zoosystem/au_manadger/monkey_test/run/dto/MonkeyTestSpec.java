@@ -11,7 +11,6 @@ import java.util.UUID;
 
 public record MonkeyTestSpec (
         UUID testId,
-        ChaosScenarioDto scenario,
         BrowserSettings browserSettings,
         PageDto pageDto,
         AnalyzedAppIdeaDto appIdea,

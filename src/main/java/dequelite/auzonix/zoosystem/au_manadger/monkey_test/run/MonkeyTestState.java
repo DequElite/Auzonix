@@ -15,6 +15,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class MonkeyTestState {
+    @Setter
+    private ChaosScenarioDto scenario;
+
     private final List<ChSStepDto> stepsToExecute;
     private final List<ChSStepDto> executedSteps = new ArrayList<>();
 
@@ -29,10 +32,11 @@ public class MonkeyTestState {
     private final long scenarioStart = System.currentTimeMillis();
 
     public MonkeyTestState(
-            MonkeyTestSpec spec,
+            ChaosScenarioDto scenarioDto,
             PageTreeDto currentPageAnalysis
     ) {
-        this.stepsToExecute = new ArrayList<>(spec.scenario().steps());
+        this.scenario = scenarioDto;
+        this.stepsToExecute = new ArrayList<>(scenarioDto.steps());
         this.currentPageAnalysis = currentPageAnalysis;
     }
 
@@ -62,6 +66,10 @@ public class MonkeyTestState {
 
     public AtomicBoolean getIsNavigated() {
         return isNavigated;
+    }
+
+    public ChaosScenarioDto getScenario() {
+        return scenario;
     }
 }
 
