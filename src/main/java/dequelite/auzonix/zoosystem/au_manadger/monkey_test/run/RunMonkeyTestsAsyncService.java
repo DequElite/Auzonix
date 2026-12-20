@@ -1,6 +1,7 @@
 package dequelite.auzonix.zoosystem.au_manadger.monkey_test.run;
 
 import dequelite.auzonix.zoosystem.app_analyzer.ai_analyzers.dto.AnalyzedTasksDto;
+import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.PageTreeDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppIdeaDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppPageDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppTaskDto;
@@ -42,7 +43,7 @@ public class RunMonkeyTestsAsyncService {
             List<ChaosScenarioDto> chaosScenarios,
             BrowserSettings browserSettings,
             PageDto pageDto,
-            AnalyzedAppPageDto analyzedAppPage,
+            PageTreeDto analyzedAppPage,
             AnalyzedAppIdeaDto appIdeaAnalysis,
             AnalyzedTasksDto analyzedTasksDto
     ) {

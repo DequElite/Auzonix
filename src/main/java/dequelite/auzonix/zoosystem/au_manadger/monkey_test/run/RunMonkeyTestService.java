@@ -4,11 +4,11 @@ import com.microsoft.playwright.*;
 import dequelite.auzonix.zoosystem.app_analyzer.ai_analyzers.dto.AnalyzedTasksDto;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.AnalyzePageTree;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.PageTreeDto;
-import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AriaAnalyzers.AnalyzeBrowserDiscoveryService;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.*;
 import dequelite.auzonix.zoosystem.au_manadger.au_types.dto.AuTypeDto;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.ElementIntecration.ElementInteractionService;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.MonkeyTestLifeCycle.AdaptiveLifeCycleIntegrationService;
+import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.dto.DecidedScenarioDto;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.dto.MonkeyTestSpec;
 import dequelite.auzonix.zoosystem.browser_manadger.dto.BrowserSession;
 import dequelite.auzonix.zoosystem.browser_manadger.dto.BrowserSettings;
@@ -248,15 +248,20 @@ public class RunMonkeyTestService {
                 continue;
             }
 
-            this.adaptiveLifeCycleIntegrationService.decideNextStep(
+            DecidedScenarioDto decidedScenarioDto = this.adaptiveLifeCycleIntegrationService.decideNextStep(
                     spec,
                     state,
                     page
-            ).ifPresent(decidedScenarioDto -> state.setCurrentPageAnalysis(this.adaptiveLifeCycleIntegrationService.applyNextStep(
-                    decidedScenarioDto,
-                    state.getStepsToExecute(),
-                    state.getExecutedSteps()
-            )));
+            );
+            state.setCurrentPageAnalysis(decidedScenarioDto.analyzedAppPage());
+
+            if(decidedScenarioDto.chSIntermediateStep() != null) {
+                this.adaptiveLifeCycleIntegrationService.applyNextStep(
+                        decidedScenarioDto,
+                        state.getStepsToExecute(),
+                        state.getExecutedSteps()
+                );
+            }
         }
     }
 

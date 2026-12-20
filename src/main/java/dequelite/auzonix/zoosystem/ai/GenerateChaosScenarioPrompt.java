@@ -100,6 +100,7 @@ public interface GenerateChaosScenarioPrompt {
             @V("appIdeaAnalysisJson") AnalyzedAppIdeaDto appIdeaAnalysisJson,
             @V("appTasksAnalysisJson") List<AnalyzedAppTaskDto> appTasksAnalysisJson,
             @V("pageAnalysisJson") String pageAnalysisJson,
+
             @V("auTypeId") String auTypeId,
             @V("auTypeName") String auTypeName,
             @V("auDomainKnowledge") String auDomainKnowledge,

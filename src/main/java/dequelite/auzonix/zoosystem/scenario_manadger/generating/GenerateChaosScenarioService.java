@@ -14,6 +14,7 @@ import dequelite.auzonix.zoosystem.au_manadger.au_types.SecondAuLevelType;
 import dequelite.auzonix.zoosystem.au_manadger.au_types.dto.AuTypeDto;
 import dequelite.auzonix.zoosystem.event.disparcher.EventDispatcher;
 import dequelite.auzonix.zoosystem.event.dto.SystemEventDto;
+import dequelite.auzonix.zoosystem.scenario_manadger.CollectPageTreeElementsService;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.*;
 import dequelite.auzonix.zoosystem.text_formatters.PageTreeFormatterService;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +42,7 @@ public class GenerateChaosScenarioService {
     private final EventDispatcher eventDispatcher;
 
     private final PageTreeFormatterService pageTreeFormatterService;
+    private final CollectPageTreeElementsService collectPageTreeElementsService;
 
     private final ExecutorService executorService = Executors.newFixedThreadPool(4);
 
@@ -92,65 +94,85 @@ public class GenerateChaosScenarioService {
                 .collect(Collectors.toList());
     }
 
+
     public ChaosScenarioDto generateChaosScenario(
             PageTreeDto pageTreeDto,
             AnalyzedAppIdeaDto appIdeaAnalysis,
             AnalyzedTasksDto appTasksAnalysis,
             AuTypeDto auType
     ) {
-        RawChSDto rawScenario = this.generateChaosScenarioPrompt.analyze(
-                appIdeaAnalysis,
-                appTasksAnalysis.tasks(),
-                this.pageTreeFormatterService.format(pageTreeDto),
-                auType.id(),
-                auType.name(),
-                auType.domainKnowledge(),
-                auType.profileBehavior(),
-                auType.rules(),
-                auType.completionRule()
-        );
+        long startTime = System.currentTimeMillis();
 
-        Map<PageTreeElementKeyDto, PageTreeElementDto> pageElements = new HashMap<>();
-        for(PageTreeElementDto el : pageTreeDto.getElements()) {
-            pageElements.put(
-                    new PageTreeElementKeyDto(
-                            el.getRole(),
-                            el.getName()
-                    ),
-                    el
+        try {
+            String formattedPageTree = this.pageTreeFormatterService.format(pageTreeDto);
+
+            RawChSDto rawScenario = this.generateChaosScenarioPrompt.analyze(
+                    appIdeaAnalysis,
+                    appTasksAnalysis.tasks(),
+                    formattedPageTree,
+                    auType.id(),
+                    auType.name(),
+                    auType.domainKnowledge(),
+                    auType.profileBehavior(),
+                    auType.rules(),
+                    auType.completionRule()
             );
+
+            Map<PageTreeElementKeyDto, PageTreeElementDto> pageElements = new HashMap<>();
+
+            this.collectPageTreeElementsService.collectPageElements(pageTreeDto.getElements(), pageElements);
+
+            List<ChSStepDto> chsSteps = rawScenario.steps().stream()
+                    .map(rawChSS -> {
+                        PageTreeElementKeyDto elementKey = new PageTreeElementKeyDto(
+                                rawChSS.targetElement().role(),
+                                rawChSS.targetElement().name()
+                        );
+
+                        PageTreeElementDto foundEl = pageElements.get(elementKey);
+
+                        if (foundEl == null) {
+                            throw new IllegalStateException(
+                                    "Target element not found for step " + rawChSS.stepNumber()
+                                            + ": " + elementKey
+                            );
+                        }
+
+                        return new ChSStepDto(
+                                rawChSS.stepNumber(),
+                                rawChSS.purpose(),
+                                rawChSS.action(),
+                                rawChSS.fillValue(),
+                                new ChSTargetElementDto(
+                                        foundEl.getRole(),
+                                        foundEl.getName(),
+                                        foundEl.getAttributes()
+                                )
+                        );
+                    })
+                    .toList();
+
+            ChaosScenarioDto scenario = new ChaosScenarioDto(
+                    UUID.randomUUID(),
+                    rawScenario.name(),
+                    rawScenario.goal(),
+                    rawScenario.auType(),
+                    rawScenario.targetUrl(),
+                    chsSteps
+            );
+            return scenario;
+
+        } catch (Exception e) {
+            log.error(
+                    "[CHAOS SCENARIO] Generation failed. AU type: id={}, name={}, duration: {} ms",
+                    auType.id(),
+                    auType.name(),
+                    System.currentTimeMillis() - startTime,
+                    e
+            );
+
+            throw e;
         }
-
-        List<ChSStepDto> chsSteps = rawScenario.steps().stream()
-                .map(rawChSS -> {
-                    PageTreeElementDto foundEl = pageElements.get(
-                            new PageTreeElementKeyDto(
-                                    rawChSS.targetElement().role(),
-                                    rawChSS.targetElement().name()
-                            )
-                    );
-
-                    return new ChSStepDto(
-                            rawChSS.stepNumber(),
-                            rawChSS.purpose(),
-                            rawChSS.action(),
-                            rawChSS.fillValue(),
-                            new ChSTargetElementDto(
-                                    foundEl.getRole(),
-                                    foundEl.getName(),
-                                    foundEl.getAttributes()
-                            )
-                    );
-                })
-                .toList();
-
-        return new ChaosScenarioDto(
-                UUID.randomUUID(),
-                rawScenario.name(),
-                rawScenario.goal(),
-                rawScenario.auType(),
-                rawScenario.targetUrl(),
-                chsSteps
-        );
     }
+
 }

@@ -5,10 +5,6 @@ import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityA
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.CompareAnalyzedPagesTreesService;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.CompareTreesDto;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.PageTreeDto;
-import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AriaAnalyzers.AnalyzeBrowserDiscoveryService;
-import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AriaAnalyzers.CompareAnalyzedPagesService;
-import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AriaAnalyzers.dto.ComparedPagesDto;
-import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppPageDto;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.MonkeyTestState;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.RunMonkeyTestService;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.dto.DecidedScenarioDto;
@@ -34,7 +30,7 @@ public class AdaptiveLifeCycleIntegrationService {
     private final CompareAnalyzedPagesTreesService compareAnalyzedPagesTreesService;
     private final GenerateScenarioIntermediateStepService generateScenarioIntermediateStepService;
 
-    public PageTreeDto applyNextStep(
+    public void applyNextStep(
             DecidedScenarioDto decidedScenarioDto,
             List<ChSStepDto> stepsToExecute,
             List<ChSStepDto> executedSteps
@@ -72,11 +68,9 @@ public class AdaptiveLifeCycleIntegrationService {
                 );
             }
         }
-
-        return currentPageAnalyze;
     }
 
-    public Optional<DecidedScenarioDto> decideNextStep(
+    public DecidedScenarioDto decideNextStep(
             MonkeyTestSpec spec,
             MonkeyTestState state,
             Page page
@@ -155,10 +149,10 @@ public class AdaptiveLifeCycleIntegrationService {
                     "[SCENARIO] Intermediate step generated successfully: " + intermediateStepDto
             );
 
-            return Optional.of(new DecidedScenarioDto(
+            return new DecidedScenarioDto(
                     newAnalyzedPage,
                     intermediateStepDto
-            ));
+            );
         }
 
         publishEvent(new MonkeyTestActionDto(
@@ -173,7 +167,10 @@ public class AdaptiveLifeCycleIntegrationService {
                 state.getCurrentStepNumber().get()
         ));
 
-        return Optional.empty();
+        return new DecidedScenarioDto(
+                newAnalyzedPage,
+                null
+        );
     }
 
     private void publishEvent(MonkeyTestActionDto monkeyTestActionDto) {

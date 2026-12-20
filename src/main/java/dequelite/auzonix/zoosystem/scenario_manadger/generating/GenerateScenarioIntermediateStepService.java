@@ -10,6 +10,7 @@ import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppIdeaDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppPageDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.PageElementDto;
 import dequelite.auzonix.zoosystem.au_manadger.au_types.dto.AuTypeDto;
+import dequelite.auzonix.zoosystem.scenario_manadger.CollectPageTreeElementsService;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.*;
 import dequelite.auzonix.zoosystem.text_formatters.PageTreeFormatterService;
 import lombok.RequiredArgsConstructor;
@@ -23,10 +24,12 @@ import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
+@Deprecated
 public class GenerateScenarioIntermediateStepService {
     private final GenerateScenarioIntermediateStepPrompt generateScenarioIntermediateStepPrompt;
 
     private final PageTreeFormatterService pageTreeFormatterService;
+    private final CollectPageTreeElementsService collectPageTreeElementsService;
 
     public ChSIntermediateStepDto generate(
             AnalyzedAppIdeaDto appIdeaAnalysis,
@@ -55,15 +58,8 @@ public class GenerateScenarioIntermediateStepService {
                 );
 
         Map<PageTreeElementKeyDto, PageTreeElementDto> pageElements = new HashMap<>();
-        for(PageTreeElementDto el : currentAnalyze.getElements()) {
-            pageElements.put(
-                    new PageTreeElementKeyDto(
-                            el.getRole(),
-                            el.getName()
-                    ),
-                    el
-            );
-        }
+
+        this.collectPageTreeElementsService.collectPageElements(currentAnalyze.getElements(), pageElements);
 
         PageTreeElementDto foundEl = pageElements.get(
                 new PageTreeElementKeyDto(

@@ -15,6 +15,7 @@ import dev.langchain4j.service.spring.AiService;
 import java.util.List;
 
 @AiService
+@Deprecated
 public interface GenerateScenarioIntermediateStepPrompt {
     @UserMessage("""
             You are an Autonomous AI User (AU) simulating real human behavior during web application testing.
