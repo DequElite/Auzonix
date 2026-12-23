@@ -91,6 +91,7 @@ public class CompareAnalyzedPagesTreesService {
         PageTreeElementWithParentAndNoAttrs currentElementWithParentAndNoAttrs = new PageTreeElementWithParentAndNoAttrs(
                 currentElement.getRole(),
                 currentElement.getName(),
+                currentElement.getRef(),
                 parentKey
         );
 
@@ -104,6 +105,7 @@ public class CompareAnalyzedPagesTreesService {
             PageTreeElementWithParentDto currentElementWithParent = new PageTreeElementWithParentDto(
                     currentElement.getRole(),
                     currentElement.getName(),
+                    currentElement.getRef(),
                     currentElement.getAttributes(),
                     parentKey
             );
@@ -159,6 +161,7 @@ public class CompareAnalyzedPagesTreesService {
         PageTreeElementWithParentDto prevElementWithParent = new PageTreeElementWithParentDto(
                 prevElement.getRole(),
                 prevElement.getName(),
+                prevElement.getRef(),
                 prevElement.getAttributes(),
                 parentKey
         );
@@ -166,6 +169,7 @@ public class CompareAnalyzedPagesTreesService {
             PageTreeElementWithParentDto currentElement = new PageTreeElementWithParentDto(
                     foundCurrentElement.getRole(),
                     foundCurrentElement.getName(),
+                    foundCurrentElement.getRef(),
                     foundCurrentElement.getAttributes(),
                     parentKey
             );
@@ -178,6 +182,7 @@ public class CompareAnalyzedPagesTreesService {
             checkedCurrentAnalyzeElements.add(new PageTreeElementWithParentAndNoAttrs(
                     currentElement.getRole(),
                     currentElement.getName(),
+                    foundCurrentElement.getRef(),
                     currentElement.getParent()
             ));
 

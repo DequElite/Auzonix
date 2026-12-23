@@ -13,6 +13,7 @@ import java.util.List;
 public class PageTreeElementWithParentDto {
     private AriaRole role;
     private String name;
+    private String ref;
     private List<PageTreeElementAttributeDto> attributes;
     private PageTreeElementKeyDto parent;
 }

@@ -15,5 +15,6 @@ import java.util.List;
 public class PageTreeElementWithParentAndNoAttrs {
     private AriaRole role;
     private String name;
+    private String ref;
     private PageTreeElementKeyDto parent;
 }
