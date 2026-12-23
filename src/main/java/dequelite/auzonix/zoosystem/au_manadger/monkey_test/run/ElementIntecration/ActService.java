@@ -46,7 +46,7 @@ public class ActService {
                                     .formatted(step.stepNumber()),
                             spec.testId(),
                             TestActionType.ACTION_ON_ELEMENT,
-                            spec.scenario().id(),
+                            state.getScenario().id(),
                             state.getCurrentStepNumber().get()
                     ));
                 }
@@ -59,7 +59,7 @@ public class ActService {
                                     .formatted(step.stepNumber()),
                             spec.testId(),
                             TestActionType.ACTION_ON_ELEMENT,
-                            spec.scenario().id(),
+                            state.getScenario().id(),
                             state.getCurrentStepNumber().get()
                     ));
                 }
@@ -72,7 +72,7 @@ public class ActService {
                                     .formatted(step.stepNumber()),
                             spec.testId(),
                             TestActionType.ACTION_ON_ELEMENT,
-                            spec.scenario().id(),
+                            state.getScenario().id(),
                             state.getCurrentStepNumber().get()
                     ));
                 }
@@ -85,7 +85,7 @@ public class ActService {
                                     .formatted(step.stepNumber()),
                             spec.testId(),
                             TestActionType.ACTION_ON_ELEMENT,
-                            spec.scenario().id(),
+                            state.getScenario().id(),
                             state.getCurrentStepNumber().get()
                     ));
                 }
@@ -108,7 +108,7 @@ public class ActService {
                                         .formatted(step.stepNumber()),
                                 spec.testId(),
                                 TestActionType.ACTION_ON_ELEMENT,
-                                spec.scenario().id(),
+                                state.getScenario().id(),
                                 state.getCurrentStepNumber().get()
                         ));
                     } else {

@@ -79,6 +79,11 @@ public class ZooEngineService {
                 analyzedAppTasksDto
         );
 
+        log.info(
+                "Analyzed page:\n{}",
+                new ObjectMapper().writerWithDefaultPrettyPrinter()
+                        .writeValueAsString(analyzedAppPage)
+        );
         publishEvent(null, "======== FINISH ========");
 
         return new ZooEngineResponseDto(

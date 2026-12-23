@@ -1,7 +1,9 @@
 package dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers;
 
 import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.AriaSnapshotMode;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.PageTreeDto;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.PageTreeElementAttributeDto;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.PageTreeElementDto;
@@ -17,12 +19,9 @@ import dequelite.auzonix.zoosystem.event.dto.SystemEventDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.xml.sax.Locator;
 import org.yaml.snakeyaml.Yaml;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -76,7 +75,9 @@ public class AnalyzePageTree {
         PageTreeDto analyzedPage = new PageTreeDto();
         analyzedPage.setUrl(pageDto.url());
 
-        String accessibilityTree = page.locator("body").ariaSnapshot();
+        String accessibilityTree = page.locator("body").ariaSnapshot(
+            new Locator.AriaSnapshotOptions().setMode(AriaSnapshotMode.AI)
+        );
 
         List<PageTreeElementDto> pageElements = this.analyzePageTreeElements(accessibilityTree);
         analyzedPage.setElements(pageElements);
@@ -164,12 +165,25 @@ public class AnalyzePageTree {
 
         String remaining = parts[1];
 
-        element.setAttributes(this.parseAttrs(remaining));
+        List<PageTreeElementAttributeDto> attrs = this.parseAttrs(remaining);
+
+        element.setRef(parseRef(attrs));
+
+        attrs.removeIf(attr -> "ref".equals(attr.getName()));
+        element.setAttributes(attrs);
 
         String rawName = remaining.replaceAll("\\s*\\[[^\\]]*]", "").trim();
         element.setName(extractName(rawName));
 
         return element;
+    }
+
+    private String parseRef(List<PageTreeElementAttributeDto> attributes) {
+        return attributes.stream()
+                .filter(attr -> "ref".equals(attr.getName()))
+                .map(PageTreeElementAttributeDto::getValue)
+                .findFirst()
+                .orElse(null);
     }
 
     private String extractName(String rawName){
@@ -203,7 +217,6 @@ public class AnalyzePageTree {
                         ? attrParts[1].trim().replaceAll("^\"|\"$", "")
                         : null
             );
-
 
             attrs.add(attribute);
         }

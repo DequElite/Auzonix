@@ -93,7 +93,7 @@ public class AdaptiveLifeCycleIntegrationService {
                 newAnalyzedPage
         );
 
-        if(!comparedPagesDto.notExistingElements().isEmpty() || !comparedPagesDto.newElements().isEmpty() || !comparedPagesDto.modifiedElements().isEmpty()) {
+        if(!comparedPagesDto.notExistingElements().isEmpty() || !comparedPagesDto.newElements().isEmpty()) {
             publishEvent(new MonkeyTestActionDto(
                     "INFO [SCENARIO] DECIDING NEW NEXT STEP id=%s steps=%d"
                             .formatted(

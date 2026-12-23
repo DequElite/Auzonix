@@ -13,6 +13,7 @@ public class PageTreeElementDto {
     //info: there we need to use AriaRole instead of the custom Role, `cause access. tree can have different roles
     private AriaRole role;
     private String name;
+    private String ref;
     private List<PageTreeElementAttributeDto> attributes;
     private List<PageTreeElementDto> children;
 }
