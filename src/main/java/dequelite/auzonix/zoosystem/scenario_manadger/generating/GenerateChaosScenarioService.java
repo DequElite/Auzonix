@@ -106,7 +106,8 @@ public class GenerateChaosScenarioService {
         try {
             String formattedPageTree = this.pageTreeFormatterService.format(pageTreeDto);
 
-            RawChSDto rawScenario = this.generateChaosScenarioPrompt.analyze(
+
+            return this.generateChaosScenarioPrompt.analyze(
                     appIdeaAnalysis,
                     appTasksAnalysis.tasks(),
                     formattedPageTree,
@@ -117,50 +118,6 @@ public class GenerateChaosScenarioService {
                     auType.rules(),
                     auType.completionRule()
             );
-
-            Map<PageTreeElementKeyDto, PageTreeElementDto> pageElements = new HashMap<>();
-
-            this.collectPageTreeElementsService.collectPageElements(pageTreeDto.getElements(), pageElements);
-
-            List<ChSStepDto> chsSteps = rawScenario.steps().stream()
-                    .map(rawChSS -> {
-                        PageTreeElementKeyDto elementKey = new PageTreeElementKeyDto(
-                                rawChSS.targetElement().role(),
-                                rawChSS.targetElement().name()
-                        );
-
-                        PageTreeElementDto foundEl = pageElements.get(elementKey);
-
-                        if (foundEl == null) {
-                            throw new IllegalStateException(
-                                    "Target element not found for step " + rawChSS.stepNumber()
-                                            + ": " + elementKey
-                            );
-                        }
-
-                        return new ChSStepDto(
-                                rawChSS.stepNumber(),
-                                rawChSS.purpose(),
-                                rawChSS.action(),
-                                rawChSS.fillValue(),
-                                new ChSTargetElementDto(
-                                        foundEl.getRole(),
-                                        foundEl.getName(),
-                                        foundEl.getAttributes()
-                                )
-                        );
-                    })
-                    .toList();
-
-            ChaosScenarioDto scenario = new ChaosScenarioDto(
-                    UUID.randomUUID(),
-                    rawScenario.name(),
-                    rawScenario.goal(),
-                    rawScenario.auType(),
-                    rawScenario.targetUrl(),
-                    chsSteps
-            );
-            return scenario;
 
         } catch (Exception e) {
             log.error(

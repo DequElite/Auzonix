@@ -35,7 +35,7 @@ public class GenerateIntermediateScenarioService {
             ChaosScenarioDto prevScenario,
             Integer currentStepNum
     ) {
-        RawIntermediateScenarioDto rawScenario = this.generateIntermediateScenarioPrompt
+        return this.generateIntermediateScenarioPrompt
                 .generate(
                         auType.id(),
                         auType.name(),
@@ -53,45 +53,5 @@ public class GenerateIntermediateScenarioService {
                         prevScenario,
                         currentStepNum
                 );
-
-        Map<PageTreeElementKeyDto, PageTreeElementDto> pageElements = new HashMap<>();
-
-        this.collectPageTreeElementsService.collectPageElements(currentAnalyze.getElements(), pageElements);
-
-        List<ChSStepDto> steps = rawScenario.steps().stream()
-                .map(rawChSS -> {
-                    PageTreeElementKeyDto elementKey = new PageTreeElementKeyDto(
-                            rawChSS.targetElement().role(),
-                            rawChSS.targetElement().name()
-                    );
-
-                    PageTreeElementDto foundEl = pageElements.get(elementKey);
-
-                    if (foundEl == null) {
-                        throw new IllegalStateException(
-                                "Target element not found for step " + rawChSS.stepNumber()
-                                        + ": " + elementKey
-                        );
-                    }
-
-                    return new ChSStepDto(
-                            rawChSS.stepNumber(),
-                            rawChSS.purpose(),
-                            rawChSS.action(),
-                            rawChSS.fillValue(),
-                            new ChSTargetElementDto(
-                                    foundEl.getRole(),
-                                    foundEl.getName(),
-                                    foundEl.getAttributes()
-                            )
-                    );
-                })
-                .toList();
-
-        return new IntermediateScenarioDto(
-                rawScenario.needIntermediateScenario(),
-                rawScenario.cutScenario(),
-                steps
-        );
     }
 }

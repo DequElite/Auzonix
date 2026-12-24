@@ -3,6 +3,7 @@ package dequelite.auzonix.zoosystem.ai;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.PageTreeElementWithParentDto;
 import dequelite.auzonix.zoosystem.app_analyzer.dto.AnalyzedAppIdeaDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.ChaosScenarioDto;
+import dequelite.auzonix.zoosystem.scenario_manadger.dto.IntermediateScenarioDto;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.RawIntermediateScenarioDto;
 import dev.langchain4j.service.UserMessage;
 import dev.langchain4j.service.V;
@@ -19,26 +20,28 @@ public interface GenerateIntermediateScenarioPrompt {
             You must fully adopt the persona of the following Autonomous AI User profile:
             - User Level ID: {{auTypeId}}
             - Profile Name: {{auTypeName}}
-            - Profile Knowledge & Behavior (domainKnowledge):
+            - Profile Knowledge & Behavior (domainKnowledge):  
                 "{{auDomainKnowledge}}"
             
             You do NOT act as a QA engineer or an ideal automated test runner. You act strictly as a real human with the exact level of technical/domain understanding, patience, and error-proneness described in your profile.
             
             CONTEXT & INPUT DATA
             You are provided with the following information:
-            1. Application Core Idea (AnalyzeAppIdea): 
+            1. Application Core Idea (AnalyzeAppIdea):  
                 {{appIdeaAnalysisJson}}
-            2. Previous Page Analysis (the page state before the latest action): 
+            2. Previous Page Analysis (the page state before the latest action):  
                 {{prevAnalyzeJson}}
-            3. Elements Removed From The Page: 
+            3. Existing and not changed elements (current interactive elements with their refs):
+                {{existingElements}}
+            4. Elements Removed From The Page:  
                 {{removedElementsJson}}
-            4. Newly Appeared Elements: 
+            5. Newly Appeared Elements:  
                 {{newElementsJson}}
-            5. Existing but modified elements:
+            6. Existing but modified elements:
                 {{modifiedElements}}
-            6. Current Scenario: 
+            7. Current Scenario:  
                 {{prevScenarioJson}}
-            7. Last Executed Step Number: 
+            8. Last Executed Step Number:  
                 {{currentStepNum}}
             
              YOUR TASK
@@ -47,7 +50,7 @@ public interface GenerateIntermediateScenarioPrompt {
             1. **Understand the user's goal.** Use the application idea, AU profile, and current scenario to determine what the user is trying to achieve and what has already been done.
             2. **Determine the need for an intermediate scenario.** Set `needIntermediateScenario`:
                 - `false` — the current scenario can continue executing without modifications. Its remaining steps are achievable on the current page, and no additional actions are needed to proceed.
-                - `true` — the current scenario cannot be adequately executed with the current page structure, or additional actions are needed to naturally continue the user's goal after the page state changed.
+                - `true` — the current scenario cannot be adequately executed with the current page structure, or additional actions are needed to naturally continue the user's goal after the page state changed. 
             	Consider the AU profile when making this decision.
             3. **Reconstruct the current page state.** Compare the previous analysis with removed, newly appeared, and modified elements. Identify which elements are currently available.
             4. **Evaluate the remaining scenario.** Decide whether its remaining steps are still relevant and achievable:
@@ -62,7 +65,8 @@ public interface GenerateIntermediateScenarioPrompt {
             - If `needIntermediateScenario` is `true`, generate at least 1 and at most several intermediate steps.
             - Every step must have a sequential `stepNumber`, starting at ` Last Executed Step Number + 1`.
             - Target only interactive elements available on the current page or elements that become available through preceding generated actions.
-            - Map `targetElement` fields exactly according to the page analysis and required output structure.
+            - Map targetElement fields exactly according to the corresponding element in the current page state, including its  ref. 
+            - Never use refs from the Previous Page Analysis or removedElements. Use only refs from existingElements, newElements, and modifiedElements.
             - For `FILL`, `fillValue` must be a string. Its validity must reflect the AU profile.
             - For all other actions, `fillValue` must be `null`.
             - For `SELECTOPTION`, `fillValue` must contain the exact value of the option to select.
@@ -78,35 +82,32 @@ public interface GenerateIntermediateScenarioPrompt {
             REQUIRED OUTPUT JSON STRUCTURE
             Return strictly valid JSON with no Markdown, explanations, or additional text.
             Allowed `action` values: `CLICK`, `FILL`, `CHECK`, `UNCHECK`, `SELECTOPTION`.
-            Allowed `role` values: `BUTTON`, `LINK`, `TEXTBOX`, `HEADING`, `PARAGRAPH`, `CHECKBOX`, `RADIO`, `SWITCH`, `COMBOBOX`, `OPTION`, `SPINBUTTON`.
             Structure:
-            { 
-            "needIntermediateScenario": false, 
-            "cutScenario": false, 
-            "steps": [] 
+            {  
+            "needIntermediateScenario": false,  
+            "cutScenario": false,  
+            "steps": []  
             }
             When `needIntermediateScenario` is `false`, `steps` must be an empty array and `cutScenario` must be `false`.
             
             When `needIntermediateScenario` is `true`, `steps` must contain at least one step:
-            { 
-            "needIntermediateScenario": truAe, 
-            "cutScenario": false, 
-            "steps": [ 
-            { 
-            "stepNumber": 1, 
-            "purpose": "string", 
-            "action": "CLICK", 
-            "targetElement": { 
-            "role": "BUTTON", 
-            "name": "string" 
-            }, 
-            "fillValue": null 
-            } 
-            ] 
+            {  
+            "needIntermediateScenario": true,  
+            "cutScenario": false,  
+            "steps": [  
+            {  
+            "stepNumber": 1,  
+            "purpose": "string",  
+            "action": "CLICK",  
+            "targetElement": {  
+            "ref": "string"  
+            },  
+            "fillValue": null  
+            }  
+            ]  
             }
-            
             """)
-    RawIntermediateScenarioDto generate (
+    IntermediateScenarioDto generate (
             @V("auTypeId") String auTypeId,
             @V("auTypeName") String auTypeName,
             @V("auDomainKnowledge") String auDomainKnowledge,

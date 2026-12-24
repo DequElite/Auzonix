@@ -11,19 +11,16 @@ import java.util.Map;
 public class CollectPageTreeElementsService {
     public void collectPageElements(
             List<PageTreeElementDto> elements,
-            Map<PageTreeElementKeyDto, PageTreeElementDto> result
+            Map<String, PageTreeElementDto> result
     ) {
         if (elements == null) {
             return;
         }
 
         for (PageTreeElementDto element : elements) {
-            PageTreeElementKeyDto key = new PageTreeElementKeyDto(
-                    element.getRole(),
-                    element.getName()
-            );
+            String elementRef = element.getRef();
 
-            result.put(key, element);
+            result.put(elementRef, element);
 
             collectPageElements(element.getChildren(), result);
         }
