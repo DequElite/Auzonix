@@ -27,14 +27,8 @@ public class ActService {
     public void actElement(
             ChSStepDto step,
             Locator locator,
-            AriaRole role,
             MonkeyTestSpec spec,
             MonkeyTestState state
-//            int totalSteps,
-//            List<TestErrorDto> errors,
-//            UUID scenarioId,
-//            UUID testId,
-//            Integer currentStepNumber
     ) {
         try {
             switch (step.action()) {
@@ -91,32 +85,25 @@ public class ActService {
                 }
 
                 case FILL -> {
-                    if (role == AriaRole.TEXTBOX || role == AriaRole.SPINBUTTON) {
-                        try {
-                            locator.fill(step.fillValue());
-                        } catch (Exception e) {
-                            publishEvent("WARN [STEP %d] fill failed, trying pressSequentially"
-                                    .formatted(step.stepNumber()));
+                    try {
+                        locator.fill(step.fillValue());
+                    } catch (Exception e) {
+                        publishEvent("WARN [STEP %d] fill failed, trying pressSequentially"
+                                .formatted(step.stepNumber()));
 
-                            locator.click();
-                            locator.press("Control+A");
-                            locator.pressSequentially(step.fillValue());
-                        }
-
-                        publishEvent(new MonkeyTestActionDto(
-                                "DEBUG [STEP %d] filled"
-                                        .formatted(step.stepNumber()),
-                                spec.testId(),
-                                TestActionType.ACTION_ON_ELEMENT,
-                                state.getScenario().id(),
-                                state.getCurrentStepNumber().get()
-                        ));
-                    } else {
-                        publishEvent("ERROR [STEP %d] CANNOT FILL NOT TEXTBOX (role=%s)"
-                                .formatted(step.stepNumber(), role));
-
-                        throw new IllegalArgumentException("ILLEGAL ROLE");
+                        locator.click();
+                        locator.press("Control+A");
+                        locator.pressSequentially(step.fillValue());
                     }
+
+                    publishEvent(new MonkeyTestActionDto(
+                            "DEBUG [STEP %d] filled"
+                                    .formatted(step.stepNumber()),
+                            spec.testId(),
+                            TestActionType.ACTION_ON_ELEMENT,
+                            state.getScenario().id(),
+                            state.getCurrentStepNumber().get()
+                    ));
                 }
 
                 default -> {

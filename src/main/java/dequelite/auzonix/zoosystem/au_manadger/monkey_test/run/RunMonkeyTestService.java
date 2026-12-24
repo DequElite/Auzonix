@@ -185,12 +185,11 @@ public class RunMonkeyTestService {
             state.getExecutedSteps().add(step);
 
             publishEvent(new MonkeyTestActionDto(
-                    "INFO [STEP %d] %s | id=%s role=%s | value=%s"
+                    "INFO [STEP %d] %s | id=%s ref=%s"
                             .formatted(
                                     step.stepNumber(),
                                     step.action(),
-                                    step.targetElement().name(),
-                                    step.targetElement().role(),
+                                    step.targetElement().ref(),
                                     step.fillValue()
                             ),
                     spec.testId(),

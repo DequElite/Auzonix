@@ -2,7 +2,6 @@ package dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.ElementIntecrati
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
-import com.microsoft.playwright.options.AriaRole;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.MonkeyTestState;
 import dequelite.auzonix.zoosystem.au_manadger.monkey_test.run.dto.MonkeyTestSpec;
 import dequelite.auzonix.zoosystem.scenario_manadger.dto.ChSStepDto;
@@ -22,19 +21,15 @@ public class ElementInteractionService {
             MonkeyTestSpec spec,
             Page page
     ) {
-        AriaRole role = step.targetElement().role();
-
         Locator locator = this.locatorService.locateElement(
                 step,
                 page,
-                role,
                 state.getErrors()
         );
 
         this.actService.actElement(
                 step,
                 locator,
-                role,
                 spec,
                 state
         );

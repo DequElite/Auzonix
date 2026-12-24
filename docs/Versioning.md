@@ -2,6 +2,7 @@
 Auzonix uses a custom versioning system inspired by Semantic Versioning (SemVer).
 
 Each version consists of two identifiers:
+
 **1. Public Release (**`**MAJOR.MINOR**`**)**
 Represents the public release of Auzonix.
 - `MAJOR` — a major generation of the project, potentially introducing breaking changes.
@@ -13,7 +14,7 @@ Identifies a specific update within a public release.
 - `mMM` — release month.
 - `vN` — sequential update number within the month.
 - `.b` — major update.
-- `.f` — feature update.
+- `.ft` — feature update.
 - `.p` — minor update or patch.
 ### Example
 `1.2-26m11v5.b`
@@ -23,9 +24,9 @@ Identifies a specific update within a public release.
 This system separates public release tracking from internal update tracking while preserving a recognizable versioning structure.
 
 # Current Version
-**`0.3-26m12v3.ft`**
+**`0.3-26m12v4.ft`**
 - `0.3` — current experimental public release (Auzonix Accessibility Roar).
-- `26m12v3.ft` — third feature update of December 2026.
+- `26m12v4.ft` — fourth feature update of December 2026.
 
 **Release Status:** Experimental / Alpha
 

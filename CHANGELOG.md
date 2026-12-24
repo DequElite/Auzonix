@@ -1,3 +1,7 @@
+# **24.12.2026 - Accessibility tree Refs [0.3-26m12v4.ft]**
+This update fixes an issue with element detection: when a page contains multiple elements with the same name and role, the locator finds all of them, causing the system to fail.
+
+To resolve this, the element identification system was redesigned to use `refs`, which allow the system to locate specific elements individually.
 # **20.12.2026 - New Scenario Model [0.3-26m12v3.ft]**
 ## **Improved**
 - Separated scenario generation tasks for initial scenarios and newly opened pages.

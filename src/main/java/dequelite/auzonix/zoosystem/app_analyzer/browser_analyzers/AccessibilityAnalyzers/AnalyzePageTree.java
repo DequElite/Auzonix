@@ -3,6 +3,7 @@ package dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.Accessibility
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.AriaSnapshotMode;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.PageTreeDto;
 import dequelite.auzonix.zoosystem.app_analyzer.browser_analyzers.AccessibilityAnalyzers.dto.PageTreeElementAttributeDto;
@@ -11,7 +12,6 @@ import dequelite.auzonix.zoosystem.app_analyzer.dto.PageDto;
 import dequelite.auzonix.zoosystem.browser_manadger.dto.BrowserSession;
 import dequelite.auzonix.zoosystem.browser_manadger.dto.BrowserSettings;
 import dequelite.auzonix.zoosystem.browser_manadger.factory.BrowserFactory;
-import dequelite.auzonix.zoosystem.common.AccessibilityRoleMapper;
 import dequelite.auzonix.zoosystem.error_collector.ErrorCollectorService;
 import dequelite.auzonix.zoosystem.error_collector.dto.SystemErrorDto;
 import dequelite.auzonix.zoosystem.event.disparcher.EventDispatcher;
@@ -155,7 +155,7 @@ public class AnalyzePageTree {
         String[] parts = desc.split(" ", 2);
 
         String rawRole = parts[0].toUpperCase();
-        element.setRole(AccessibilityRoleMapper.mapWithDetails(rawRole).resolvedRole());
+        element.setRole(AriaRole.valueOf(rawRole));
 
         if(parts.length < 2) {
             element.setName(null);
